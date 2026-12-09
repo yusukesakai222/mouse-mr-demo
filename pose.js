@@ -104,5 +104,9 @@ function leftPose(sample,anchor,yaw,scale,pairOnly=false){
   .4+.2*Number(!!straightThumb)+.2*Number(beside&&!pinching)+
   .2*Number(pairOnly||(known.length>=2&&known.every(v=>v.folded))));
  if(![...basis,...center,quality].every(Number.isFinite))return null;
- return {center,basis,thumbUV,grip,open,hint,quality};
+ // Relative to the contact, in the palm plane and in physical millimetres.
+ // The thumb joint is a proxy for the crease. No skin contour is tracked.
+ const ipDelta=sub(thumbIP,[x,y,z]);
+ const ipUV=[dot(ipDelta,across)*1000,dot(ipDelta,forward)*1000];
+ return {center,basis,thumbUV,grip,open,hint,quality,ipUV,widthMM:width*1000,mm:.001/scale};
 }
