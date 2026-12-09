@@ -33,10 +33,24 @@ function blendRotation(a,b,u){
  const weight=dot(a,b)<0?-u:u;
  return unit(add(mul(a,1-u),mul(b,weight)));
 }
-// From the belly side, the reference grip leaned about 18 degrees to the right.
-// Rotate at the existing grip pivot around local -Y, never around the camera.
-// Postmultiplication leaves the belly normal (the middle column) unchanged.
-const defaultGripTilt=18;
+// Manual settings keep the V9/V10 motion. Thumb presets use the left palm frame.
+const defaultGripTilt='thumb';
+// At full lift the pad/index contact rests on the upper back behind the ears.
+// Keep the original tabletop pivot so the acquisition and return stay continuous.
+const heldContact=[-30,30,0];
+const thumbTrim={thumb:0,thumbLeft:10,thumbRight:-10};
+function useThumb(mode){return Object.hasOwn(thumbTrim,mode)}
+// In the palm frame, +X runs from index to pinky, +Y points to the knuckles
+// and +Z is the palm normal. Mouse -X points to its nose, -Y to its belly.
+function thumbFrame(palm,[u,v],trim=0){
+ const m=[];
+ for(let i=0;i<3;i++){
+  m[i]=-u*palm[i]-v*palm[3+i];
+  m[3+i]=-palm[6+i];
+  m[6+i]=v*palm[i]-u*palm[3+i];
+ }
+ return withGripTilt(m,trim);
+}
 function withGripTilt(wrist,degrees){
  if(!degrees)return wrist;
  const angle=degrees*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
@@ -47,14 +61,21 @@ function withGripTilt(wrist,degrees){
  }
  return m;
 }
-function previewBasis(degrees,tilt=defaultGripTilt){
+function previewBasis(degrees,setting=defaultGripTilt){
  const d=degrees*Math.PI/180;
  const upright=[0,-1,0, Math.sin(d),0,Math.cos(d), -Math.cos(d),0,Math.sin(d)];
- // Simulate the observed grip for the preview. XR uses the real wrist instead.
- return withGripTilt(upright,tilt-defaultGripTilt);
+ if(!useThumb(setting))return withGripTilt(upright,setting-18);
+ // Illustrative palm and thumb directions from the user's sketch, in the
+ // plane seen at full roll. Only the preview uses these example measurements.
+ const a=34*Math.PI/180,t=42*Math.PI/180;
+ const palm=[Math.cos(a),-Math.sin(a),0, Math.sin(a),Math.cos(a),0, 0,0,1];
+ const end=thumbFrame(palm,[-Math.sin(t),Math.cos(t)],thumbTrim[setting]);
+ const roll=Math.PI-d;
+ const spin=[1,0,0, 0,Math.cos(roll),Math.sin(roll), 0,-Math.sin(roll),Math.cos(roll)];
+ return [0,3,6].flatMap(i=>carryVector(end,spin.slice(i,i+3)));
 }
 function carryState(){
- return {posture:0,matrix:restBasis.slice(),rotation:[0,0,0,1],pivot:[-12,35,0],shift:[0,0,0],returning:null};
+ return {posture:0,align:0,matrix:restBasis.slice(),rotation:[0,0,0,1],pivot:[-12,35,0],shift:[0,0,0],returning:null};
 }
 function floorLimit(c){
  // Approximate a lower envelope with landmarks at the nose, ears, feet and rump.
@@ -99,22 +120,37 @@ function carryFrame(a,t,dt,pose,viewer){
  if(q.opened>145){endCarry(a,t);return}
  if(pose.open)return;
  c.posture+=(1-c.posture)*(1-Math.exp(-dt/85));
- const travel=sub(pose.center,c.startCenter);
+ const travel=sub(pose.center,c.startCenter),lift=travel[1];
  // Ease in above the tabletop. The hand continues to control all three axes.
  const rise=clamp((travel[1]-5)/30,0,1);
- const tilt=(a.gripTilt??defaultGripTilt)*rise*rise*(3-2*rise);
- const target=withGripTilt(relativeBasis(pose.basis,c.startBasis),tilt);
+ const eased=rise*rise*(3-2*rise),mode=a.gripTilt??defaultGripTilt;
+ const relative=relativeBasis(pose.basis,c.startBasis);
+ let target;
+ if(useThumb(mode)&&c.thumbUV){
+  // Keep the angle captured at acquisition, even when the thumb disappears
+  // behind the other fingers. Only the palm frame moves after the lift.
+  c.align=Math.max(c.align,eased);
+  const aligned=thumbFrame(pose.basis,c.thumbUV,thumbTrim[mode]);
+  target=blendRotation(toRotation(relative),toRotation(aligned),c.align);
+  // Solve for translation at the shoulder in the same frame as the rotation.
+  // Both transform components then pass through the same tracking filter.
+  const shoulder=add(c.pivot,carryVector(aligned,sub(heldContact,c.pivot)));
+  const offset=sub(c.startCenter,add(shoulder,[a.x,0,0]));
+  for(let i=0;i<3;i++)travel[i]+=c.align*offset[i];
+ }else{
+  target=toRotation(withGripTilt(relative,typeof mode==='number'?mode*eased:0));
+ }
  const gain=1-Math.exp(-dt/35);
- c.rotation=blendRotation(c.rotation,toRotation(target),gain);
+ c.rotation=blendRotation(c.rotation,target,gain);
  c.matrix=fromRotation(c.rotation);
  c.shift=add(c.shift,mul(sub(travel,c.shift),gain));
  floorLimit(c);
- if(q.step===3&&travel[1]>22)q.step=4;
+ if(q.step===3&&lift>22)q.step=4;
  const belly=carryVector(c.matrix,[0,-1,0]);
  const center=add(add(c.pivot,c.shift),add([a.x,0,0],carryVector(c.matrix,sub([6,15,0],c.pivot))));
  const towards=viewer?unit(sub(viewer,center)):[0,1,0];
  // Check visibility only for feedback. Never force or lock the wrist angle.
- const facing=dot(belly,towards)>.55&&travel[1]>18;
+ const facing=dot(belly,towards)>.55&&lift>18;
  q.viewTime=facing?q.viewTime+dt:0;
  if(q.step===4&&q.viewTime>220&&!q.observed){q.observed=true;q.rounds++;q.doneAt=t}
  a.action=q.observed?'お腹側を確認　'+q.rounds+' 回':(q.step+1)+' / 5　'+lessons[q.step][0];
@@ -160,9 +196,13 @@ function practiceFrame(a,t,hands,pose,viewer){
  const near=Math.abs(x-a.x+12)<25&&Math.abs(y-35)<25&&Math.abs(z)<23;
  q.help=!near?'左の親指と人差し指をオレンジ色の背中へ':pose.hint;
  if(!near||!pose.grip){q.stable=0;q.fold=0;return}
+ // Average thumb direction only over an uninterrupted successful grip.
+ if(!q.stable)q.thumbSum=[0,0];
+ if(pose.thumbUV)q.thumbSum=add(q.thumbSum,mul(pose.thumbUV,dt));
  q.stable+=dt;q.fold=clamp(q.stable/95,0,1);
  if(q.stable<95)return;
  a.carry=carryState();
+ a.carry.thumbUV=Math.hypot(...q.thumbSum)>1?unit(q.thumbSum):null;
  a.carry.startBasis=pose.basis.slice();a.carry.startCenter=pose.center.slice();
  q.fold=1;a.touch=1;move(3);cue();
 }

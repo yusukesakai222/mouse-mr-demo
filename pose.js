@@ -25,6 +25,14 @@ function leftPose(sample,anchor,yaw,scale){
  // An extended thumb often rests against the side of the bent index finger.
  // Use the pad and the nearest part of the index, not a tip-to-tip pinch.
  const thumbAxis=unit(sub(thumbIP,thumbBase));
+ // Project the thumb onto the palm. These coordinates are independent of
+ // headset yaw and survive wrist rotation. A foreshortened thumb is unreliable.
+ function thumbProjection(end){
+  if(!end||gap(end,thumbBase)<.008)return null;
+  const d=unit(sub(end,thumbBase)),uv=[dot(d,across),dot(d,forward)];
+  return Math.hypot(...uv)>.36&&uv[1]>.08?unit(uv):null;
+ }
+ const thumbUV=thumbProjection(thumbTip)||thumbProjection(thumbIP);
  const pad=thumbTip?add(thumbIP,mul(sub(thumbTip,thumbIP),.69)):
   add(thumbIP,mul(thumbAxis,.22*width));
  const nearest=(a,b)=>{
@@ -64,5 +72,5 @@ function leftPose(sample,anchor,yaw,scale){
  const quality=clamp(.32*(index??0)+.26*clamp((.95-separation)/.55,0,1)+
   .2*Number(extended)+.22*Math.min(1,bent/2),0,1);
  if(![...basis,...center,quality].every(Number.isFinite))return null;
- return {center,basis,grip,open,hint,quality};
+ return {center,basis,thumbUV,grip,open,hint,quality};
 }
