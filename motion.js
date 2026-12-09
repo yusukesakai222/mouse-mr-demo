@@ -110,7 +110,7 @@ function tailPath(a,t){
  if(last&&(t<=last.t||t-last.t>300))history.length=0;
  const previous=history.at(-1)?.yaw??a.angle;
  const yaw=previous+Math.atan2(sin(a.angle-previous),cos(a.angle-previous));
- history.push({t,yaw});
+ history.push({t,yaw,d:a.distance});
  while(history.length>2&&history[1].t<t-1250)history.shift();
  let cursor=history.length-1;
  function delayed(age){
@@ -118,6 +118,22 @@ function tailPath(a,t){
   while(cursor>0&&history[cursor].t>time)cursor--;
   const older=history[cursor],newer=history[cursor+1];
   return newer?older.yaw+(newer.yaw-older.yaw)*clamp((time-older.t)/(newer.t-older.t),0,1):older.yaw;
+ }
+ // Faster practice runs use the distance travelled as an additional
+ // bound on lag. At a stop the time limit still brings the tip to rest.
+ let distanceCursor=history.length-1;
+ function previousHeading(u){
+  let age=1120*u;
+  if(a.roam){
+   const target=a.distance-81*u;
+   while(distanceCursor>0&&history[distanceCursor].d>target)distanceCursor--;
+   const p=history[distanceCursor],q=history[distanceCursor+1];
+   if(q&&q.d>p.d){
+    const ageByDistance=t-p.t-(q.t-p.t)*clamp((target-p.d)/(q.d-p.d),0,1);
+    age=Math.min(age,ageByDistance);
+   }
+  }
+  return delayed(age);
  }
  let [x,y,z]=out[0];
  for(let i=1;i<=tailSteps;i++){
@@ -133,7 +149,7 @@ function tailPath(a,t){
   const freeDrop=ds*sin(Math.min(1.53,slope));
   const drop=freeDrop*Math.tanh(Math.max(0,y-floor)*.14/freeDrop);
   const run=Math.sqrt(ds*ds-drop*drop);
-  const turn=yaw-delayed(1120*u);
+  const turn=yaw-previousHeading(u);
   const lag=1.46*turn*(1-Math.exp(-u*8));
   const angle=angleBase+1.92*Math.tanh(lag/1.92)*(1-.85*hanging);
   x+=run*cos(angle);z+=run*sin(angle);y-=drop;
@@ -164,4 +180,79 @@ function tailMesh(){
   }
   return data;
  };
+}
+
+// Guided practice has its own bounded route, independent of free observation.
+// The two loops meet at the placement point with the same tangent. Sampling
+// by arc length avoids jumps in velocity at the joins between Bezier spans.
+function makeRoamPath(){
+ const spans=[
+  [-34,0,-73,-11,-73,17],[-73,42,-54,53,-32,53],
+  [12,53,-3,-50,41,-50],[63,-50,74,-38,74,-16],[74,11,35,0,0,0],
+  [-36,0,-64,4,-64,-21],[-64,-44,-44,-53,-23,-53],
+  [26,-53,-6,45,38,45],[64,45,76,31,76,14],[76,-11,36,0,0,0]
+ ];
+ const path=[{x:0,z:0,angle:0,d:0}];
+ let x=0,z=0;
+ for(const [u,v,w,y,ex,ez] of spans){
+  for(let j=1;j<=48;j++){
+   const f=j/48,g=1-f;
+   const p=(a,b,c,d)=>g*g*g*a+3*f*g*g*b+3*f*f*g*c+f*f*f*d;
+   const tangent=(a,b,c,d)=>g*g*(b-a)+2*f*g*(c-b)+f*f*(d-c);
+   const nx=p(x,u,w,ex),nz=p(z,v,y,ez),last=path.at(-1);
+   const yaw=Math.atan2(tangent(z,v,y,ez),-tangent(x,u,w,ex));
+   const angle=last.angle+Math.atan2(sin(yaw-last.angle),cos(yaw-last.angle));
+   path.push({x:nx,z:nz,angle,d:last.d+Math.hypot(nx-last.x,nz-last.z)});
+  }
+  x=ex;z=ez;
+ }
+ return path;
+}
+let roamingPath;
+function roamPoint(distance){
+ const path=roamingPath??=makeRoamPath();
+ const d=distance%path.at(-1).d;
+ let lo=0,hi=path.length-1;
+ while(hi-lo>1){
+  const mid=(lo+hi)>>1;
+  if(path[mid].d<d)lo=mid;else hi=mid;
+ }
+ const a=path[lo],b=path[hi],t=(d-a.d)/(b.d-a.d);
+ return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,angle:a.angle+(b.angle-a.angle)*t};
+}
+function enableRoaming(a,rate=1){
+ a.roam={...roamPoint(0),rate,time:null,elapsed:0,pull:0,velocity:0};
+ a.distance=0;a.x=0;a.z=0;a.angle=0;a.speed=0;
+}
+function advanceRoaming(a,t){
+ const r=a.roam;
+ const dt=r.time===null?0:clamp((t-r.time)*.001,0,.05);
+ r.time=t;
+ const locked=!!(a.lesson.from||a.carry);
+ // Ease the change in head posture on contact and let the carry animation
+ // take over once the left hand owns the model.
+ if(!a.carry)a.touch+=((locked?.65:0)-a.touch)*(1-Math.exp(-dt*11));
+ if(locked){
+  // The point of contact stays fixed. Settle the stride without drifting
+  // through stationary fingers, even during a brief tracking interruption.
+  r.velocity=0;
+  a.speed*=Math.exp(-dt*28);
+  if(a.speed<.5)a.speed=0;
+ }else{
+  r.elapsed+=dt;
+  const e=r.elapsed;
+  // Short bouts of sniffing present a target between faster runs.
+  const pulse=.5+.5*cos(2.65*e+.66*sin(1.47*e));
+  const run=clamp((pulse-.10)/.18,0,1);
+  const target=(114+31*sin(3.2*e)+15*cos(1.13*e))*run*run*(3-2*run);
+  const ahead=roamPoint(a.distance+12);
+  const bend=Math.abs(Math.atan2(sin(ahead.angle-r.angle),cos(ahead.angle-r.angle)));
+  const speed=r.rate*Math.min(target,48/Math.max(bend,.01));
+  r.velocity+=(speed-r.velocity)*(1-Math.exp(-dt*(speed<r.velocity?16:9)));
+  if(r.velocity<.5)r.velocity=0;
+  a.distance+=r.velocity*dt;
+  Object.assign(r,roamPoint(a.distance));
+  a.speed=r.velocity;
+ }
+ a.curl+=((a.speed<8?1:0)-a.curl)*(1-Math.exp(-dt*(a.speed<8?2.3:10)));
 }
