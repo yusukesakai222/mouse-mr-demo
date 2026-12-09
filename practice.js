@@ -1,0 +1,151 @@
+// Thresholds are for the virtual model only. The tracker measures no force.
+const lessons=[
+ ['右手で尾をつまむ','右手の指を開いてから、尾のオレンジ色の部分をつまみます'],
+ ['右手を手前へ','そのまま網に沿って少し手前へ動かします'],
+ ['左手で背中をつかむ','左の親指を伸ばし、曲げた人差し指の横で色の部分を挟みます'],
+ ['左手で持ち上げる','右手を離しても大丈夫です。左手の形を保って持ち上げます'],
+ ['お腹側を観察する','左手首を返すと模型も回ります。左手を開くと台に戻ります']
+];
+const restBasis=[1,0,0,0,1,0,0,0,1];
+function lessonState(rounds=0){
+ return {step:0,ready:false,from:null,shift:0,fold:0,stable:0,rounds,help:lessons[0][1],
+  lost:null,time:null,opened:0,observed:false,viewTime:0,doneAt:null};
+}
+function carryVector(m,p){
+ return [0,1,2].map(i=>m[i]*p[0]+m[i+3]*p[1]+m[i+6]*p[2]);
+}
+function relativeBasis(current,start){
+ return [0,1,2].flatMap(i=>carryVector(current,[start[i],start[i+3],start[i+6]]));
+}
+// Unit quaternions avoid flips at a half turn. All matrices are column major.
+function toRotation(m){
+ const d=[1+m[0]-m[4]-m[8],1-m[0]+m[4]-m[8],1-m[0]-m[4]+m[8],1+m[0]+m[4]+m[8]];
+ const k=d.indexOf(Math.max(...d));
+ const x=m[5]-m[7],y=m[6]-m[2],z=m[1]-m[3],xy=m[3]+m[1],xz=m[6]+m[2],yz=m[5]+m[7];
+ return unit([[d[0],xy,xz,x],[xy,d[1],yz,y],[xz,yz,d[2],z],[x,y,z,d[3]]][k]);
+}
+function fromRotation([x,y,z,w]){
+ return [1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y),
+  2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x),
+  2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)];
+}
+function blendRotation(a,b,u){
+ const weight=dot(a,b)<0?-u:u;
+ return unit(add(mul(a,1-u),mul(b,weight)));
+}
+// Desktop preview only. Turn about the long axis with the nose above the hips.
+// In the headset the pose is always relative to the tracked left wrist.
+function previewBasis(degrees){
+ const d=degrees*Math.PI/180,a=.078,c=Math.cos(a),s=Math.sin(a);
+ return [-s,-c,0, c*Math.sin(d),-s*Math.sin(d),Math.cos(d), -c*Math.cos(d),s*Math.cos(d),Math.sin(d)];
+}
+function carryState(){
+ return {posture:0,matrix:restBasis.slice(),rotation:[0,0,0,1],pivot:[-12,35,0],shift:[0,0,0],returning:null};
+}
+function floorLimit(c){
+ // Approximate a lower envelope with landmarks at the nose, ears, feet and rump.
+ let lowest=0;
+ for(const [x,radius,bottom,top] of [[-57,6,8,22],[-35,14,6,39],[-31,29,1,13],[-15,16,0,38],
+                                     [0,16,0,37],[26,20,0,39],[31,33,0,13],[39,25,1,18],[49,8,5,26]]){
+  for(const z of [-radius,radius])for(const y of [bottom,top]){
+   const local=sub([x,y,z],c.pivot);
+   lowest=Math.min(lowest,c.pivot[1]+c.matrix[1]*local[0]+c.matrix[4]*local[1]+c.matrix[7]*local[2]);
+  }
+ }
+ c.shift[1]=Math.max(-lowest,c.shift[1]);
+}
+function endCarry(a,t){
+ const c=a.carry;
+ if(c&&!c.returning)c.returning={t,posture:c.posture,rotation:c.rotation.slice(),shift:c.shift.slice(),x:a.x};
+}
+function resetPractice(a){
+ a.lesson=lessonState(a.lesson.rounds);a.carry=null;a.x=0;a.touch=0;a.action='1 / 5　'+lessons[0][0];
+}
+function carryFrame(a,t,dt,pose,viewer){
+ const q=a.lesson,c=a.carry;
+ if(c.returning){
+  a.action='台に戻ります';q.help='指を開いて次の練習を始められます';
+  const raw=clamp((t-c.returning.t)/620,0,1),u=raw*raw*(3-2*raw);
+  c.posture=c.returning.posture*(1-u);
+  c.rotation=blendRotation(c.returning.rotation,[0,0,0,1],u);
+  c.matrix=fromRotation(c.rotation);c.shift=mul(c.returning.shift,1-u);
+  floorLimit(c);a.x=c.returning.x*(1-u);q.fold=1-u;a.touch=q.fold;
+  if(raw>=1)resetPractice(a);
+  return;
+ }
+ if(!pose){
+  q.lost??=t;q.opened=0;q.viewTime=0;
+  a.action='左手を確認中';q.help='左手を視野に戻してください';
+  if(t-q.lost>950)endCarry(a,t);
+  return;
+ }
+ if(q.lost!==null&&t-q.lost>950){endCarry(a,t);return}
+ q.lost=null;
+ q.opened=pose.open?q.opened+dt:0;
+ if(q.opened>145){endCarry(a,t);return}
+ if(pose.open)return;
+ c.posture+=(1-c.posture)*(1-Math.exp(-dt/85));
+ const target=relativeBasis(pose.basis,c.startBasis);
+ const gain=1-Math.exp(-dt/35);
+ c.rotation=blendRotation(c.rotation,toRotation(target),gain);
+ c.matrix=fromRotation(c.rotation);
+ const travel=sub(pose.center,c.startCenter);
+ c.shift=add(c.shift,mul(sub(travel,c.shift),gain));
+ floorLimit(c);
+ if(q.step===3&&travel[1]>22)q.step=4;
+ const belly=carryVector(c.matrix,[0,-1,0]);
+ const center=add(add(c.pivot,c.shift),add([a.x,0,0],carryVector(c.matrix,sub([6,15,0],c.pivot))));
+ const towards=viewer?unit(sub(viewer,center)):[0,1,0];
+ // Check visibility only for feedback. Never force or lock the wrist angle.
+ const facing=dot(belly,towards)>.55&&travel[1]>18;
+ q.viewTime=facing?q.viewTime+dt:0;
+ if(q.step===4&&q.viewTime>220&&!q.observed){q.observed=true;q.rounds++;q.doneAt=t}
+ a.action=q.observed?'お腹側を確認　'+q.rounds+' 回':(q.step+1)+' / 5　'+lessons[q.step][0];
+ q.help=q.observed?'そのまま観察できます。左手を開くと戻ります':lessons[q.step][1];
+}
+function practiceFrame(a,t,hands,pose,viewer){
+ const q=a.lesson;
+ const dt=q.time===null?0:clamp(t-q.time,0,65);q.time=t;
+ if(a.carry){carryFrame(a,t,dt,pose,viewer);return}
+ const move=step=>{q.step=step;q.help=lessons[step][1];q.stable=0};
+ const cue=()=>{a.action=(q.step+1)+' / 5　'+lessons[q.step][0]};
+ cue();
+ const tail=hands.find(h=>h.id==='right');
+ if(!tail){
+  q.ready=false;q.stable=0;q.lost??=t;
+  q.help='右手を視野に入れ、指を開いてください';
+  if(t-q.lost>720&&q.from)resetPractice(a);
+  return;
+ }
+ q.lost=null;
+ if(!q.from){
+  if(tail.gap>34){q.ready=true;q.help=lessons[0][1]}
+  if(tail.gap>=24||!q.ready)return;
+  q.ready=false;
+  const [x,y,z]=tail.p;
+  if(x<42||x>76||y< -7||y>30||Math.abs(z)>18){q.help='尾の色が変わった部分で、右手の指を開き直します';return}
+  q.from=tail.p.slice();move(1);cue();return;
+ }
+ if(tail.gap>35){resetPractice(a);return}
+ const [dx,dy,dz]=sub(tail.p,q.from);
+ if(Math.abs(dy)>29||Math.abs(dz)>34||dx>50||dx< -22){
+  q.help='右手を最初につまんだ位置の近くへ戻します';q.stable=0;return;
+ }
+ q.shift=clamp(dx,0,20);a.x=q.shift*.35;
+ if(q.step===1){
+  q.help=lessons[1][1];
+  if(dx>=7&&Math.abs(dy)<18&&Math.abs(dz)<20)move(2);
+  cue();return;
+ }
+ if(dx<3){q.fold=0;move(1);cue();return}
+ if(!pose){q.stable=0;q.help='左手の甲と指を視野に入れてください';return}
+ const [x,y,z]=pose.center;
+ const near=Math.abs(x-a.x+12)<25&&Math.abs(y-35)<25&&Math.abs(z)<23;
+ q.help=!near?'左の親指と人差し指をオレンジ色の背中へ':pose.hint;
+ if(!near||!pose.grip){q.stable=0;q.fold=0;return}
+ q.stable+=dt;q.fold=clamp(q.stable/95,0,1);
+ if(q.stable<95)return;
+ a.carry=carryState();
+ a.carry.startBasis=pose.basis.slice();a.carry.startCenter=pose.center.slice();
+ q.fold=1;a.touch=1;move(3);cue();
+}

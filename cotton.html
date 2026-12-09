@@ -1,0 +1,84 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>乾綿を移す｜器具操作実習</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f3ee;color:#153d36;font:16px/1.65 "Hiragino Kaku Gothic ProN",system-ui,sans-serif}main{max-width:850px;margin:auto;padding:5vh 20px 50px}header{border-bottom:2px solid #285c51;padding-bottom:16px;margin-bottom:22px}small{font-weight:700;letter-spacing:.14em}h1{font-size:clamp(36px,7vw,62px);letter-spacing:-.05em;line-height:1.1;margin:12px 0}p{margin:8px 0}section{background:#fff;padding:clamp(15px,4vw,32px);border-radius:20px;margin:16px 0}h2{font-size:20px;margin:0 0 8px}button,select{font:inherit;border-radius:8px;padding:9px 14px}button{background:#185b4d;color:white;border:0;cursor:pointer;font-weight:bold}button:disabled{background:#777;cursor:default}select{border:1px solid #92a59e;background:white}label{display:inline-block;margin:4px 10px 8px 0}#tray{display:block;width:100%;height:auto;background:#dae6de;border-radius:14px;touch-action:none;margin:16px 0}details{margin-top:15px}summary{cursor:pointer}code{overflow-wrap:anywhere}#note{color:#534b36}#pad{margin:0;position:fixed;inset:0;pointer-events:none;width:1px;height:1px}
+</style>
+<main><a href="index.html" style="color:inherit">← 白いマウスの観察</a><header><small>器具操作実習 ｜ MR試作</small><h1>乾綿を移す</h1><p>実物のピンセットで乾綿をつまみ、トレイの目印に置く練習です。</p></header>
+<section><h2>Quest 3 で実習</h2><p>机に実物のトレイ、乾綿、ピンセットを用意します。操作にはピンセットを持たない側の手を使います。</p>
+<label>操作に使う手 <select id="hand"><option value="left">左手</option><option value="right">右手</option></select></label><button id="start">MRを開始</button>
+<p id="note" role="status"></p><details><summary>Questでの開き方と操作</summary><p>このHTMLをHTTPSのWebサーバーに置き、Quest BrowserでそのURLを直接開いてください。ハンドトラッキングを有効にし、開始時に求められる権限を許可します。</p><p>USB接続で試す場合は開発者モードとADBを準備し、HTMLがあるフォルダーで <code>python3 -m http.server 8000 --bind 127.0.0.1</code> を起動。別の端末画面で <code>adb reverse tcp:8000 tcp:8000</code> を実行し、Quest Browserで <code>http://localhost:8000/cotton-mr.html</code> を開きます。</p><p>空いた手をいったん開き、置き先の真上で親指と人差し指を約1秒つまむと輪が固定されます。手を開き、ピンセットで乾綿を移します。置けたら空いた手をもう一度約1秒つまんで自己確認します。次の長押しで位置合わせに戻ります。終了はヘッドセットのシステムメニューから行えます。</p></details></section>
+<section><h2>画面で体験</h2><p id="demoMsg" aria-live="polite">白い乾綿を右の輪までドラッグしてください。</p><canvas id="tray" width="900" height="350" aria-label="乾綿を右の輪へ移す操作見本"></canvas><button id="demoBtn">移動を試す</button></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const tray=$('tray'),ctx=tray.getContext('2d');
+const source={x:226,y:180},goal={x:667,y:180};
+let cotton={...source}, demoDone=false, dragging=false;
+function paint(){
+ ctx.clearRect(0,0,900,350);ctx.fillStyle='#c4d4ca';ctx.strokeStyle='#91a99c';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(26,24,848,300,40);ctx.fill();ctx.stroke();
+ for(const [p,label] of [[source,'開始位置'],[goal,'置き先']]){
+ ctx.beginPath();ctx.arc(p.x,p.y,72,0,2*Math.PI);ctx.strokeStyle=p===goal?'#177b68':'#9bada2';ctx.lineWidth=p===goal?6:2;ctx.setLineDash(p===goal?[]:[7,9]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#294d40';ctx.font='bold 22px sans-serif';ctx.textAlign='center';ctx.fillText(label,p.x,288);}
+ ctx.fillStyle='#607e70';ctx.font='42px sans-serif';ctx.fillText('→',450,196);
+ ctx.save();ctx.translate(cotton.x,cotton.y);ctx.rotate(-.16);ctx.shadowColor='#698575';ctx.shadowBlur=12;ctx.shadowOffsetY=4;ctx.fillStyle='#fffef5';ctx.beginPath();ctx.roundRect(-36,-24,72,48,15);ctx.fill();ctx.restore();
+}
+function finishDemo(ok){demoDone=ok;cotton={...(ok?goal:source)};$('demoMsg').textContent=ok?'置き先に入りました。実機では空いた手で完了を知らせます。':'白い乾綿を右の輪までドラッグしてください。';$('demoBtn').textContent=ok?'もう一度':'移動を試す';paint()}
+function point(e){let r=tray.getBoundingClientRect();return{x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*350/r.height}}
+tray.onpointerdown=e=>{const p=point(e);if(!demoDone&&Math.hypot(p.x-cotton.x,p.y-cotton.y)<52){dragging=true;tray.setPointerCapture(e.pointerId)}};
+tray.onpointermove=e=>{if(dragging){cotton=point(e);paint()}};
+tray.onpointerup=e=>{if(dragging){dragging=false;const p=point(e);finishDemo(Math.hypot(p.x-goal.x,p.y-goal.y)<65)}};
+tray.onpointercancel=()=>{dragging=false;finishDemo(demoDone)};
+$('demoBtn').onclick=()=>finishDemo(!demoDone);paint();
+const button=$('start'),note=$('note');
+async function check(){try{if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-ar')){button.disabled=true;note.textContent='このブラウザーではMRを開始できません。下の操作見本を試せます。'}}catch{note.textContent='Quest Browserで直接開いてください。'}}
+check();
+const vertex='attribute vec3 pos;attribute vec2 uv;uniform mat4 proj,view;varying vec2 tex;void main(){tex=uv;gl_Position=proj*view*vec4(pos,1.);}';
+const fragment='precision mediump float;varying vec2 tex;uniform sampler2D img;void main(){gl_FragColor=texture2D(img,tex);if(gl_FragColor.a<0.02)discard;}';
+function graphics(gl){
+ function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+ const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ for(const [attr,size,offset] of [['pos',3,0],['uv',2,12]]){const l=gl.getAttribLocation(p,attr);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,20,offset)}
+ const view=gl.getUniformLocation(p,'view'),proj=gl.getUniformLocation(p,'proj');
+ function surface(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);for(const key of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR);return{c,t,g:c.getContext('2d')}}
+ function upload(s){gl.bindTexture(gl.TEXTURE_2D,s.t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s.c)}
+ const ring=surface(256,256),g=ring.g;g.beginPath();g.arc(128,128,104,0,2*Math.PI);g.lineWidth=24;g.strokeStyle='#124237';g.stroke();g.lineWidth=11;g.strokeStyle='#8dffcf';g.stroke();upload(ring);
+ const hud=surface(1024,160);let prev='';
+ function label(a,b){if(prev===a+b)return;prev=a+b;const g=hud.g;g.clearRect(0,0,1024,160);g.fillStyle='rgba(12,49,41,.91)';g.fillRect(0,0,1024,160);g.fillStyle='#fff';g.font='bold 48px sans-serif';g.fillText(a,24,64,975);g.font='32px sans-serif';g.fillText(b,24,126,975);upload(hud)}
+ function quad(s,center,right,up,w,h){const data=[];for(const [x,y] of [[-1,1],[-1,-1],[1,1],[1,-1]]){for(let j=0;j<3;j++)data.push(center[j]+right[j]*x*w/2+up[j]*y*h/2);data.push((x+1)/2,(1-y)/2)}gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.bindTexture(gl.TEXTURE_2D,s.t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ return{label,draw(v,head,target){gl.uniformMatrix4fv(view,false,v.transform.inverse.matrix);gl.uniformMatrix4fv(proj,false,v.projectionMatrix);if(target)quad(ring,target,[1,0,0],[0,0,1],.07,.07);const m=head.matrix,center=[0,1,2].map(i=>m[12+i]-m[8+i]*.7+m[4+i]*.18);quad(hud,center,m.slice(0,3),m.slice(4,7),.62,.097)}}
+}
+async function start(){
+ button.disabled=true;let session,canvas;
+ try{const side=$('hand').value;
+ session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local','hand-tracking']});
+ session.addEventListener('end',()=>{canvas?.remove();button.disabled=false;note.textContent='MR実習を終了しました。'},{once:true});
+ if(session.environmentBlendMode==='opaque')throw Error('手元が見えるパススルーが必要です。');
+ canvas=document.createElement('canvas');canvas.id='pad';document.body.append(canvas);
+ const gl=canvas.getContext('webgl',{alpha:true,xrCompatible:true});if(!gl)throw Error('WebGLが利用できません。');
+ await gl.makeXRCompatible();const layer=new XRWebGLLayer(session,gl,{alpha:true});session.updateRenderState({baseLayer:layer});
+ const space=await session.requestReferenceSpace('local'),ui=graphics(gl);
+ let stage=0,target=null,held=null,armed=false;
+ function reset(){stage=0;target=null;held=null;armed=false}
+ space.addEventListener('reset',reset);
+ function frame(time,f){
+ session.requestAnimationFrame(frame);const pose=f.getViewerPose(space);if(!pose){armed=false;held=null;return}
+ const input=Array.from(session.inputSources).find(i=>i.handedness===side&&i.hand);
+ const tip=n=>{const joint=input?.hand.get(n);return joint?f.getJointPose(joint,space)?.transform.position:null};
+ const a=tip('index-finger-tip'),b=tip('thumb-tip');let progress=0;
+ if(!a||!b){held=null;armed=false;if(stage===0)target=null}
+ else{const gap=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+ if(stage===0)target=[(a.x+b.x)/2,(a.y+b.y)/2-.006,(a.z+b.z)/2];
+ if(gap>.035){armed=true;held=null}
+ else if(armed&&gap<.024){held??=time;progress=Math.min(1,(time-held)/1000);if(progress>=1){stage=(stage+1)%3;armed=false;held=null;if(!stage)target=null}}
+ else if(gap>=.024)held=null;
+ }
+ const title=['置き先を決める','乾綿を輪に移す','練習完了（自己確認）'][stage];
+ const hand=side==='left'?'左手':'右手';
+ const msg=!a||!b?hand+'を視野に入れ、指を開いてください':progress>0?'そのまま保持　'+Math.floor(progress*10)*10+'%':[hand+'を開き、トレイの置き先で指を1秒つまむ','置けたら'+hand+'を開き、指を1秒つまんで完了','もう一度練習するには'+hand+'を開き、指を1秒つまむ'][stage];
+ ui.label(title,msg);gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ for(const v of pose.views){const r=layer.getViewport(v);gl.viewport(r.x,r.y,r.width,r.height);ui.draw(v,pose.transform,target)}
+ }
+ session.requestAnimationFrame(frame)
+ }catch(e){if(session){try{await session.end()}catch{}}canvas?.remove();button.disabled=false;note.textContent='MRを開始できませんでした。手の追跡と権限を確認してください。 '+e.message}
+}
+button.onclick=start;
+</script></html>

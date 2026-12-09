@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>両手で持ち上げて観察 ｜ MR実習室 v9</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#183e37;font:16px/1.7 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:0 5% 40px}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:22px 0;border-bottom:1px solid #ccd8d2}a{color:#22685a;text-underline-offset:4px}h1{margin:24px 0 14px;font-size:clamp(25px,4vw,38px);letter-spacing:.025em}button,select{font:inherit;color:inherit;border:1px solid #c4d2cc;border-radius:9px;background:white;padding:8px 14px;cursor:pointer}button:hover{background:#e6efeb}#start{background:#126451;color:white;border:0;padding:12px 28px;font-weight:bold}#start:disabled{opacity:.55}figure{margin:0;position:relative;background:radial-gradient(ellipse at 50% 30%,#eff3ef,#a6bdbb);border-radius:18px;overflow:hidden}#screen{width:100%;height:clamp(270px,45vw,455px);display:block;cursor:grab;touch-action:none}#screen:active{cursor:grabbing}figcaption{position:absolute;left:18px;bottom:12px;color:#294c49;font-size:13px;pointer-events:none}.row{margin:12px 0}.tools{display:flex;gap:6px;flex-wrap:wrap}section{border-top:1px solid #ccd8d2;margin-top:24px;padding-top:14px}h2{font-size:20px;margin:0}p{margin:8px 0}#note,footer{font-size:14px;color:#526960}footer{margin-top:24px}#pad{position:fixed;width:1px;height:1px;pointer-events:none}input{accent-color:#126451;vertical-align:middle}label{white-space:nowrap}@media(max-width:550px){button,select{font-size:14px;padding:8px 10px}nav{font-size:14px}}
+[hidden]{display:none!important}.tabs{display:flex;gap:4px;background:#dfe9e4;padding:4px;border-radius:12px;width:fit-content;margin:20px 0}.tabs button{background:transparent;border:0;font-weight:600}.tabs [aria-pressed=true]{background:#165b4c;color:white}.stages{display:flex;flex-wrap:wrap;gap:6px}.stages button{font-size:14px;flex:1;white-space:nowrap;padding:9px}.stages button[aria-pressed=true]{border-color:#167562;color:#11564a;background:#d9eee4;font-weight:bold}#stepHelp{min-height:1.8em;color:#30574e;font-size:15px}#practiceNote{background:#e6eee7;padding:14px 18px;border-radius:12px}#practiceNote p{margin:3px 0}#status{background:#f5fbf3dd;padding:3px 9px;border-radius:7px;max-width:90%}
+#rollTools{padding:6px 12px;background:#e3eee6;border-radius:12px}#roll{width:clamp(110px,25vw,295px)}#turnOver{color:white;background:#166554;border-color:#166554}#practiceNote p{margin-top:8px}.stages button{font-weight:550}#name{margin:12px 0;font-size:clamp(22px,3.3vw,33px)}#stepHelp{font-size:16px;margin:12px 0}.tabs{margin-bottom:10px}#status{font-size:14px} @media(max-width:640px){.stages button{font-size:13px;padding:6px 7px}.stages{gap:4px}.tabs{margin-top:14px}nav{padding:14px 0}#rollTools{justify-content:center}#practiceNote{font-size:15px}}
+</style>
+<main>
+<nav><strong>MR実習室　<span style="color:#12765c">V9</span></strong><a href="cotton.html">乾綿を移す →</a></nav>
+<div class="tabs"><button id="guided" aria-pressed="true">保定実習</button><button id="free" aria-pressed="false">自由観察</button></div>
+<h1 id="name">保定実習　持ち上げて観察</h1>
+<div id="lessonPanel">
+<div class="stages"><button>1　右手で尾</button><button>2　手前へ</button><button>3　左手で背中</button><button>4　持ち上げる</button><button>5　お腹側を見る</button></div>
+<p id="stepHelp"></p></div>
+<div class="row" id="freePanel" hidden><label>動き　<select id="mode"><option value="walk">探索する</option><option value="still">その場で観察</option></select></label>
+<div class="tools"><button id="touch">手への反応を見る</button><button id="lift">持ち上げてみる</button><button id="both">両手で受ける</button></div></div>
+<figure><span id="status" style="position:absolute;top:14px;left:18px;color:#214b41;font-weight:600;font-size:14px;pointer-events:none"></span><canvas id="screen" aria-label="ICRをイメージした白いマウスの立体模型"></canvas><figcaption id="hint">ドラッグで視点移動</figcaption></figure>
+<div class="row" id="rollTools" hidden><button id="turnOver">手首を返す見本</button><label>背中側 <input type="range" min="0" max="180" value="0" id="roll" aria-label="模型の回転角度"> お腹側</label></div>
+<div class="row"><div class="tools"><button id="side">横から</button><button id="top">真上から</button><button id="front">顔を拡大</button><button id="reset">全体</button></div>
+<label>拡大 <input type="range" min="80" max="220" value="100" id="zoom"></label></div>
+<section><div class="row"><h2>Quest 3 で実物の網蓋に重ねる</h2><button id="start">MRを開始</button></div>
+<div class="row"><label>位置合わせ <select id="hand"><option value="right">右手</option><option value="left">左手</option></select></label>
+<label>頭胴長 <select id="size"><option>85</option><option selected>95</option><option>105</option></select> mm</label>
+<label>高さ補正 <select id="offset"><option>-15</option><option>-10</option><option selected>-5</option><option>0</option><option>5</option></select> mm</label></div>
+<div class="row"><label>手の重なり <select id="mask"><option value="1" selected>標準</option><option value="0.85">細め</option><option value="1.15">太め</option><option value="0">オフ（V3）</option></select></label>
+<span style="font-size:14px;color:#526960">手の周りに隙間が出たら「細め」、指が隠れたら「太め」</span></div>
+<div id="practiceNote"><b>Quest 3 での練習</b>
+<p>空の網蓋か机の上で、緑の輪を合わせて1秒つまみます。マウスの頭は奥、尾は手前に配置されます。</p>
+<p><b>右手</b>　尾の目印をつまんで少し手前へ。<b>左手</b>　親指を伸ばし、曲げた人差し指の横で背中の目印を挟みます。残りの指は丸めます。</p>
+<p>「左手で持ち上げる」と出たら右手を離せます。そのまま左手を持ち上げて手首を返すと、お腹側を観察できます。左手を開くと模型が台に戻ります。</p>
+<p>手の形と動きを確認するための試作です。力加減や実際の保定技術は評価しません。</p></div>
+<div id="freeHelp" hidden><p>空の網蓋か机の上で指を開き、親指と人差し指で緑の輪を合わせます。その場で1秒つまむとマウスが現れます。いったん手を離し、左右どちらかの人差し指を頭や背中に近づけると、マウスが立ち止まります。</p><p><b>持ち上げる</b>　背中の上で親指と人差し指を開いてからつまみ、そのまま手を上げます。片手のまま指を開くと元の場所に戻ります。左右どちらの手でも操作できます。</p><p><b>両手で受ける</b>　もう片方の手のひらを上に向けて足の下へ。「両手で支えています」と出たら、つまんだ指を開きます。手のひらを台の近くまで下げるか、横に傾けると元の場所に戻ります。</p></div><p><b>置き直す</b>　位置合わせに使った手をマウスから横に15 cm以上離し、指を開いてから1秒つまみます。</p>
+<p id="note" role="status"></p></section>
+<footer>手の輪郭は関節の位置から推定します。手が見えにくい角度では、境界がずれることがあります。ICRを想定した試作模型です。動きと接触反応は演出です。探索には約40cm四方の平面を用意してください。頭胴長は仮の設定値です。網蓋は画面見本のみで表示します。</footer>
+</main>
+<script src="pose.js?v=9"></script>
+<script src="held-tail.js?v=9"></script>
+<script src="limbs.js?v=9"></script>
+<script src="practice.js?v=9"></script>
+<script src="motion.js?v=9"></script>
+<script src="hands.js?v=9"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const button=$('start'),note=$('note');
+const pi=Math.PI, tau=2*pi, sin=Math.sin, cos=Math.cos;
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const mul=(a,k)=>a.map(v=>v*k);
+const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
+const unit=a=>mul(a,1/(Math.hypot(...a)||1));
+const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0);
+function spline(points,t){
+ const f=Math.max(0,Math.min(1,t))*(points.length-1),i=Math.min(points.length-2,Math.floor(f)),s=f-i;
+ const [a,b,c,d]=[-1,0,1,2].map(k=>points[Math.max(0,Math.min(i+k,points.length-1))]);
+ return b.map((v,j)=>v+.5*s*(c[j]-a[j]+s*(2*a[j]-5*v+4*c[j]-d[j]+s*(3*(v-c[j])+d[j]-a[j]))));
+}
+const fur=[1,.974,.927],pink=[1,.705,.65],skin=[.986,.746,.692];
+const vertices=[],indices=[],parts=[];
+let part=0; // body, ears, whiskers, eyes, legs, tail, wire lid
+function mesh(n,m,point,color,flip=1){
+ const base=vertices.length/9;
+ for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+  const u=i/n,v=j/m,p=point(u,v),e=.0005;
+  const du=sub(point(Math.min(1,u+e),v),point(Math.max(0,u-e),v));
+  const dv=sub(point(u,v+e),point(u,v-e));
+  const normal=mul(unit(cross(du,dv)),flip);
+  parts.push(part===5?5+.5*u:part);
+  vertices.push(...p,...normal,...(typeof color==='function'?color(u,v):color));
+  if(i<n&&j<m){const k=base+i*(m+1)+j;indices.push(k,k+1,k+m+1,k+1,k+m+2,k+m+1)}
+ }
+}
+function oval(center,radii,color,n=16,basis=null){
+ mesh(n,n*2,(u,v)=>{
+  const a=(u-.5)*pi,x=radii[0]*sin(a),y=radii[1]*cos(a)*cos(tau*v),z=radii[2]*cos(a)*sin(tau*v);
+  return basis?center.map((p,i)=>p+x*basis[0][i]+y*basis[1][i]+z*basis[2][i]):add(center,[x,y,z])
+ },color,-1)
+}
+function tube(path,color,n=20,m=10){
+ mesh(n,m,(u,v)=>{
+  const p=spline(path,u),dir=unit(sub(spline(path,u+.001).slice(0,3),spline(path,u-.001).slice(0,3)));
+  const right=unit(cross(dir,Math.abs(dir[1])>.95?[0,0,1]:[0,1,0])),up=cross(dir,right);
+  return add(p.slice(0,3),add(mul(right,p[3]*cos(v*tau)),mul(up,p[3]*sin(v*tau))))
+ },color,-1)
+}
+// Each cross-section gives the longitudinal position, underside, back and half-width in mm.
+const profile=[[-47,18,19,.2],[-45,16,21,3],[-41,14,24,6.1],[-36,12.5,27.8,8.3],[-31,12,31,10.5],[-25,11,32,11.1],[-18,8,30,11.6],[-10,5,31,13],[0,4,34,14.4],[12,3,37,16.6],[22,3,38,17.3],[32,3,35,16],[40,4,30,12],[46,7,22,7],[47.5,12,14,.3]];
+// The carried pose shares cross-sections and vertex order with the walking pose.
+// Keep the tail root and the grip pivot in the original local coordinate system.
+const heldProfile=[[-55,12,14,.2],[-53,10,16,3.2],[-49,9,21,5.6],[-43.5,8.3,26,8.4],[-37.5,7.2,29,10.7],[-30,6,30,12.3],[-23,5.8,31,12.5],[-13,6,31,12.35],[-1,3.5,33,15.1],[12,1.5,35,18.9],[23,1.4,35,19.9],[32,2,33,18.1],[40,4.2,29,13.4],[46,8,21,6],[48,12,14,.3]];
+function body(u,v,shape=profile){
+ const [x,b,t,w]=spline(shape,u);
+ return [x,b+(t-b)*(.5+.5*cos(tau*v)),w*sin(tau*v)]
+}
+function buildMouse(held){
+ part=0;
+ const shell=(u,v)=>body(u,v,held?heldProfile:profile);
+ mesh(90,56,shell,(u,v)=>mul(fur,.99-.065*Math.max(0,-cos(tau*v))),-1);
+// Short tapered locks follow the tangent of the body. A fixed seed keeps the coat stable.
+let seed=3019;
+function random(){
+ seed=(1664525*seed+1013904223)>>>0;
+ return seed/4294967296;
+}
+function coat(){
+ for(let i=0;i<10300;i++){
+  const ventral=i>=8450;
+  const u=ventral ? .30+random()*.63:.084+random()*.862;
+  const v=ventral ? .36+random()*.28:random(),p=shell(u,v);
+  // Use the resting shape to select identical follicles for both poses.
+  if(!ventral&&body(u,v)[1]<6)continue;
+  const along=unit(sub(shell(u+.001,v),shell(u-.001,v)));
+  const around=unit(sub(shell(u,v+.001),shell(u,v-.001)));
+  const normal=unit(cross(around,along));
+  const sweep=held ? .42*Math.tanh((v-.5)*55)*Math.max(0,-cos(tau*v)):0;
+  const shaft=add(along,mul(around,(random()-.5)*.61+sweep));
+  const length=(.9+1.35*random())*(p[0]<-27?.53:1);
+  const tip=add(add(p,mul(shaft,length)),mul(normal,.15+.22*random()));
+  const width=.07+.09*random(), shade=.90+.12*random();
+  const index=vertices.length/9;
+  for(const side of [-1,1,0]){
+   const point=side?add(p,mul(around,width*side)):tip;
+   vertices.push(...point,...normal,...mul(fur,shade+(side?0:.045)));
+   parts.push(0);
+  }
+  indices.push(index,index+1,index+2);
+ }
+}
+coat();
+// A fine lip line follows the changing underside of the muzzle.
+const lip=(u,v,r)=>{const [x,y,z]=shell(u,v);return [x,y-.075,z,r]};
+tube([lip(.049,.5,.13),lip(.101,.5,.24),lip(.121,.5,.32)],[.66,.33,.32],10,6);
+for(const side of [-1,1]){
+ tube([lip(.12,.5,.32),lip(.128,.5+side*.035,.28),lip(.14,.5+side*.077,.06)],[.74,.39,.38],9,6);
+}
+// Keep a small, low relief patch at the lower end of the abdominal fur.
+const patch=shell(.852,.5);
+oval(add(patch,[0,held ? .04 : 1.6,0]),[2.85,.79,1.52],[.94,.756,.702],10);
+oval(add(patch,[-.53,held?-.39:1.6,0]),[1.18,.61,.83],[.86,.615,.57],8);
+const faceStart=vertices.length;
+oval([-46.4,18.8,0],[1.45,1.48,2.05],[1,.608,.58]);
+for(const s of [-1,1]){
+ part=0;
+ oval([-47.56,19.12,s*.83],[.29,.31,.39],[.53,.26,.25],7);
+ part=3;
+ oval([-35.5,23.1,s*7.45],[2.15,2.17,1.48],[.40,.098,.11]);
+ oval([-35.94,23.3,s*8.16],[1.55,1.53,.93],[.245,.042,.059]);
+ oval([-36.64,24.14,s*8.84],[.41,.38,.27],[1,1,1],7);
+ part=1;
+ // Concave pinna with a pale rolled edge.
+ function ear(u,v){
+  const a=tau*v,h=sin(a)*u,w=cos(a)*u;
+  if(held)return [-26.6+4.8*w+1.3*h+1.5*(1-u*u),31.7+6.6*h,s*(8.15+3.15*w+1.25*h-1.4*(1-u*u))];
+  return [-26.8+3.6*w+1.65*h+2*(1-u*u),30.7+7.6*h,s*(9.4+4.8*w+2*h-1.8*(1-u*u))]
+ }
+ oval(ear(0,0),[.42,.45,.45],[1,.61,.585],6);
+ mesh(18,42,ear,(u,v)=>[1,.61+.23*u,.585+.19*u],-s);
+ const rim=Array.from({length:37},(_,k)=>[...ear(1,k/36),.45]);
+ tube(rim,[1,.827,.766],54,7);
+ part=2;
+ for(let j=0;j<6;j++){
+  const y=17.5+j*.73,x=-42+j*.27;
+  tube([[x,y,s*4,.089],[x-3,y+.2,s*9,.073],[x-6+j,y+(j-2)*.76,s*15,.05],[x-10+2*j,y-1+(j-2)*1.8,s*(19+j%3),.015]],[.8,.771,.705],10,4)
+ }
+ part=4;
+ if(held){buildLimbTargets(s);continue}
+ for(const hind of [false,true]){
+  const x=hind?26+s*2:-18+s*2,z=s*(hind?12:8);
+  if(hind)oval([x+1,13.2,z*.83],[10.9,10.6,6.2],fur);
+  tube([[x+2,14,z*.8,4.1],[x+3,8,z,3.1],[x+(hind?6:0),3,z,1.8],[x-1,1.55,z,1.4]],(u)=>u<.51?fur:skin,20,14);
+  oval([x-1,1.52,z],[hind?6:3.7,1.34,2.3],skin,10);
+  // A shallow central pad and toe pads become visible when the model rolls.
+  const padColor=[.96,.62,.59];
+  oval([x-2,.42,z],[hind?2.95:1.95,.38,1.59],padColor,9);
+  const toes=hind?5:4;
+  for(let j=0;j<toes;j++){
+   const a=j-(toes-1)/2;
+   oval([x-(hind?9.9:7.9)+Math.abs(a),.52,z+a*1.84],[.68,.36,.46],padColor,6);
+   tube([[x-3,1.4,z+a*.74,.75],[x-5,1.25,z+a*1.23,.63],[x-(hind?10:8)+Math.abs(a),.86,z+a*1.85,.41],[x-(hind?10.9:8.9)+Math.abs(a),.24,z+a*1.94,.09]],pink,10,6);
+  }
+ }
+}
+ if(held){
+  // Tilt the muzzle and lay the pinnae close to the lifted head.
+  for(let k=faceStart;k<vertices.length;k+=9){
+   const tag=parts[k/9];if(tag===4)continue;
+   const x=vertices[k],width=tag===3 ? .905 : 1;
+   vertices[k]-=7.5;
+   vertices[k+1]+=Math.min(-1,(x+24)*.252);
+   vertices[k+2]*=width;
+   const [nx,ny,nz]=unit([vertices[k+3]-(x< -28 ? .252 : 0)*vertices[k+4],vertices[k+4],vertices[k+5]/width]);
+   vertices[k+3]=nx;vertices[k+4]=ny;vertices[k+5]=nz;
+  }
+ }
+}
+buildMouse(false);
+const baseLength=vertices.length,bodyCount=parts.length,baseIndices=indices.length;
+buildMouse(true);
+if(vertices.length!==baseLength*2||indices.length!==baseIndices*2||
+   parts.some((tag,i)=>i>=bodyCount&&tag!==parts[i-bodyCount]))throw Error('pose topology mismatch');
+const heldVertices=vertices.splice(baseLength);
+parts.length=bodyCount;indices.length=baseIndices;
+part=5;
+const tailStart=vertices.length;
+tube([[43,13,0,2.9],[52,9,-1,2.35],[64,3,-5,1.91],[80,1.65,-8,1.6],[96,1.4,-4,1.37],[105,1.18,7,1.14],[104,1,20,.88],[95,.75,32,.59],[83,.5,39,.22]],(u)=>mul(skin,.965+.033*cos(u*680)),tailSteps,tailSides);
+const mouseCount=indices.length;
+part=6;
+for(let j=-19;j<=26;j++){
+ tube([[-250,-1.14,j*7,1.12],[250,-1.14,j*7,1.12]],[.68,.744,.743],9,10)
+}
+for(const x of [-146,146])tube([[x,-3,-134,1.7],[x,-3,183,1.7]],[.54,.64,.63],2,12);
+const allCount=indices.length;
+if(vertices.length/9>65535)throw Error('mesh limit');
+const mouseVS=`
+attribute vec3 pos,normal,color,heldPos,heldNormal,heldColor;
+uniform float posture;
+attribute float part;
+uniform mat4 projection,view;
+uniform vec3 anchor,motion;
+uniform vec4 response;
+uniform float yaw,scale,time,travel,pace;
+uniform vec3 lift;
+uniform vec3 lesson;
+uniform mat3 wrist;
+uniform vec3 pivot,carryShift;
+varying vec3 tint,localPos;
+mat2 rotate(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+void main(){
+ float held=part<5.?posture:0.;
+ vec3 model=mix(pos,heldPos,held),p=model;
+ vec3 n=mix(normal,heldNormal,held);
+ n/=max(length(n),.001);
+ float attention=response.x, contact=response.y, look=response.z;
+ float stride=travel*.261799;
+ float chest=smoothstep(-25.,0.,pos.x)*(1.-smoothstep(10.,38.,pos.x))*smoothstep(5.,24.,pos.y);
+ float breath=sin(12.2*time+.28*sin(time*2.));
+ p.y+=chest*.44*breath;
+ p.z+=chest*.018*p.z*breath;
+ if(part==1.){
+  float twitch=pow(max(0.,cos(2.7*time+sign(p.z)*.36)),19.)*sin(time*32.);
+  float bend=smoothstep(24.,38.,p.y);
+  p.x+=bend*(1.65*twitch+contact*2.);
+  p.z+=sign(p.z)*bend*(.95*twitch+1.2*attention);
+ }
+ if(part==2.){
+  float reach=smoothstep(4.,21.,abs(p.z));
+  p.x+=reach*(2.3*sin(37.*time+.15*p.y)-attention*2.);
+  p.y+=reach*.79*sin(32.*time);
+ }
+ if(part==3.){
+  float blink=pow(max(0.,cos(1.24*time)),290.);
+  float eyeY=23.1-held*2.9;
+  p.y=eyeY+(p.y-eyeY)*(1.-.88*blink);
+ }
+ if(part==4.){
+  float phase=stride+step(0.,p.z)*3.141593+step(0.,p.x)*3.141593;
+  float reach=1.-smoothstep(2.,15.,p.y);
+  p.x+=pace*reach*4.1*sin(phase);
+  p.y+=pace*reach*3.5*max(0.,-cos(phase));
+ }
+ if(part!=6.){
+  if(lesson.x>0. && part<.5){
+   float fold=exp(-pow(abs(pos.x+12.)/10.,2.)-pow(abs(pos.z)/7.,2.))*smoothstep(19.,31.,pos.y)*lesson.z;
+   p.y+=5.*fold;p.z*=1.-.22*fold;
+  }else if(lesson.x>0. && part>=5.){
+   p.x+=lesson.y*.65*smoothstep(43.,62.,p.x);
+  }
+  float hang=smoothstep(0.,30.,lift.y)*(1.-response.w);
+  if(part==4.){p.y-=hang*7.*(1.-smoothstep(1.,14.,p.y));}
+  float head=1.-smoothstep(-30.,-12.,pos.x);
+  float sniff=(.55+.45*cos(3.*time))*(1.-.6*contact);
+  float headTurn=head*(.095*sin(2.15*time)+.045*sin(.91*time)+.30*look);
+  headTurn=mix(headTurn,part==4.?0.:head*(.135+.012*sin(time*1.8)),held);
+  p.xz=vec2(-16.,0.)+rotate(headTurn)*(p.xz-vec2(-16.,0.));
+  n.xz=rotate(headTurn)*n.xz;
+  p.y+=head*(1.2*sin(2.65*time)*sniff+attention*2.5-contact*3.*(1.-held));
+  p.y+=.36*(1.-smoothstep(-47.,-34.,p.x))*sin(31.*time)*sniff;
+  p.y+=smoothstep(3.,15.,p.y)*pace*.68*sin(2.*stride);
+  p.z+=pace*.88*sin(stride)*smoothstep(4.,18.,p.y);
+  p=pivot+wrist*(p-pivot)+carryShift;
+  n=wrist*n;
+  p.xz=rotate(motion.z)*p.xz+motion.xy+lift.xz;
+  p.y+=lift.y;
+  n.xz=rotate(motion.z)*n.xz;
+ }
+ gl_Position=projection*view*vec4(anchor+vec3((rotate(yaw)*p.xz).x,p.y,(rotate(yaw)*p.xz).y)*scale,1.);
+ float light=.811+.20*dot(n,normalize(vec3(-.5,1.,.35)))+.04*n.y;
+ if(part==6.){
+  vec2 d=rotate(-motion.z)*(p.xz-motion.xy-lift.xz-carryShift.xz)-vec2(8.,0.);
+  light=.84+.18*n.y+.20*pow(max(0.,n.y),12.)-.4*exp(-(lift.y+carryShift.y)*.04)*exp(-dot(d/vec2(41.,15.),d/vec2(41.,15.)));
+ }
+ // Soft frontal fill keeps the belly and the tiny pads legible as the wrist rolls.
+ float underside=1.-smoothstep(4.,19.,model.y);
+ light+=held*(.035+.108*underside);
+ if(part==4.)light=mix(light,.83+.12*dot(n,normalize(vec3(-.55,.9,.2))),held);
+ light=mix(light,min(light,1.015),held);
+ tint=mix(color,heldColor,held)*light;
+ if(part<.5 && model.x> -31. && model.x<42.){
+  float belly=underside*(1.-smoothstep(3.,14.,abs(model.z)));
+  tint=mix(tint,vec3(1.,.934,.913)*light,.34*belly);
+  float seam=(1.-smoothstep(.12,1.8,abs(model.z)))*smoothstep(-20.,1.,model.x);
+  tint*=1.-held*belly*.055*seam;
+  tint.b+=held*belly*.025;
+ }
+ if(lesson.x>0. && lesson.x<4. && part<6.){
+  float tail=step(5.,part)*(1.-smoothstep(65.,77.,pos.x));
+  float back=(1.-step(.5,part))*(1.-smoothstep(9.,16.,abs(pos.x+12.)))*smoothstep(22.,29.,pos.y);
+  vec3 cue=vec3(1.,.51,.12);
+  if(lesson.x<=2.)tint=mix(tint,cue*light,tail*.91);
+  else{
+   tint=mix(tint,vec3(.15,.66,.53)*light,tail*.9);
+   tint=mix(tint,(lesson.x>4.?vec3(.15,.66,.53):cue)*light,.82*back);
+  }
+ }
+ localPos=model;
+}`;
+const mouseFS=`precision highp float;
+varying vec3 tint,localPos;
+void main(){
+ vec3 c=tint;
+ if(localPos.y>2. && c.g>c.r*.94){
+  vec3 grid=floor(localPos*vec3(3.,15.,15.));
+  float grain=fract(sin(dot(grid,vec3(11.21,7.83,4.65)))*1731.32);
+  c+=.039*(grain-.5);
+ }
+ gl_FragColor=vec4(c,1.);
+}`;
+function renderer(gl){
+ const program=gl.createProgram();
+ for(const [type,src] of [[gl.VERTEX_SHADER,mouseVS],[gl.FRAGMENT_SHADER,mouseFS]]){
+  const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+  gl.attachShader(program,shader)
+ }
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ const vb=gl.createBuffer(),ib=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+ const partBuffer=gl.createBuffer(),partIndex=gl.getAttribLocation(program,'part');
+ gl.bindBuffer(gl.ARRAY_BUFFER,partBuffer);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(parts),gl.STATIC_DRAW);
+ const makeTail=tailMesh();let tailTime=-1;
+ // Upload the second pose only once. Tail and grid share the original dynamic/static data.
+ const targetBuffer=gl.createBuffer(),targetData=new Float32Array(vertices.length);
+ targetData.set(heldVertices);
+ gl.bindBuffer(gl.ARRAY_BUFFER,targetBuffer);gl.bufferData(gl.ARRAY_BUFFER,targetData,gl.STATIC_DRAW);
+ const targetAttrs=['heldPos','heldNormal','heldColor'].map(name=>gl.getAttribLocation(program,name));
+ const attrs=['pos','normal','color'].map(name=>gl.getAttribLocation(program,name));
+ const loc=Object.fromEntries(['projection','view','anchor','scale','yaw','time','motion','response','travel','pace','lift','lesson','wrist','pivot','carryShift','posture'].map(name=>[name,gl.getUniformLocation(program,name)]));
+ return (projection,view,anchor,scale,yaw,time,grid,animal)=>{
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+  if(time!==tailTime){
+   gl.bufferSubData(gl.ARRAY_BUFFER,tailStart*4,makeTail(animal,time));tailTime=time;
+  }
+  attrs.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});
+  gl.bindBuffer(gl.ARRAY_BUFFER,targetBuffer);
+  targetAttrs.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});
+  gl.uniformMatrix4fv(loc.projection,false,projection);gl.uniformMatrix4fv(loc.view,false,view);
+  gl.uniform3fv(loc.anchor,anchor);gl.uniform1f(loc.scale,scale);gl.uniform1f(loc.yaw,yaw);gl.uniform1f(loc.time,time*.001);
+  gl.bindBuffer(gl.ARRAY_BUFFER,partBuffer);
+  gl.enableVertexAttribArray(partIndex);
+  gl.vertexAttribPointer(partIndex,1,gl.FLOAT,false,0,0);
+  gl.uniform3f(loc.motion,animal.x,animal.z,animal.angle);
+  gl.uniform4f(loc.response,animal.attention,animal.touch,animal.turn,animal.grip.palmBlend);
+  gl.uniform1f(loc.travel,animal.distance);
+  gl.uniform1f(loc.pace,animal.speed/51);
+  gl.uniform3fv(loc.lift,animal.grip.offset);
+  const c=animal.carry;
+  gl.uniform1f(loc.posture,c?c.posture:0);
+  gl.uniformMatrix3fv(loc.wrist,false,c?c.matrix:restBasis);
+  gl.uniform3fv(loc.pivot,c?c.pivot:[0,0,0]);
+  gl.uniform3fv(loc.carryShift,c?c.shift:[0,0,0]);
+  const lesson=animal.lesson;
+  gl.uniform3f(loc.lesson,lesson?lesson.step+1:0,(lesson?.shift||0)*(c?Math.max(0,1-c.shift[1]/16):1),lesson?.fold||0);
+  gl.drawElements(gl.TRIANGLES,grid?allCount:mouseCount,gl.UNSIGNED_SHORT,0);
+  targetAttrs.forEach(a=>gl.disableVertexAttribArray(a));
+  gl.disableVertexAttribArray(partIndex);
+  gl.disable(gl.DEPTH_TEST);
+ }
+}
+const canvas=$('screen'),gl=canvas.getContext('webgl',{antialias:true,alpha:true});
+let inMR=false,guided=true;
+// Coordinates are millimetres in the horizontal plane around the placement point.
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+function rotateXZ(x,z,angle){
+ return [x*cos(angle)+z*sin(angle),z*cos(angle)-x*sin(angle)];
+}
+function localFinger(hand,anchor,yaw,scale){
+ const [x,z]=rotateXZ(hand.x-anchor[0],hand.z-anchor[2],-yaw);
+ return [x/scale,(hand.y-anchor[1])/scale,z/scale];
+}
+const turnRadius=32, runLength=70, halfLap=runLength+pi*turnRadius;
+function route(distance){
+ const s=(distance+runLength/2)%(halfLap*2);
+ const reverse=s>=halfLap, segment=s%halfLap;
+ const arc=clamp((segment-runLength)/turnRadius,0,pi);
+ let x=runLength/2-Math.min(segment,runLength)-turnRadius*sin(arc);
+ let z=turnRadius*(1-cos(arc));
+ return reverse?[-x,2*turnRadius-z,pi+arc]:[x,z,arc];
+}
+function newAnimal(){
+ return {time:null,distance:0,active:0,x:0,z:0,angle:0,speed:0,attention:0,turn:0,
+         touch:0,near:false,contact:false,ready:false,action:'観察中',curl:1,grip:newGrip()};
+}
+// Proximity is a visual cue. The hit volumes approximate the head and trunk.
+function sense(animal,fingers){
+ let nearest=Infinity,lateral=0;
+ for(const [x,y,z] of fingers){
+  const [along,side]=rotateXZ(x-animal.x,z-animal.z,-animal.angle);
+  for(const [cx,cy,rx,ry,rz] of [[-31,21,16,10,10],[10,19,36,18,17]]){
+   const d=(Math.hypot((along-cx)/rx,(y-cy)/ry,side/rz)-1)*Math.min(rx,ry,rz);
+   if(d<nearest){nearest=d;lateral=side}
+  }
+ }
+ return {distance:nearest,lateral};
+}
+function advance(animal,t,explore,fingers,hands=[],palms=[]){
+ const dt=animal.time===null?0:clamp((t-animal.time)/1000,0,.06);
+ animal.time=t;
+ const carried=updateGrip(animal,t,hands,palms);
+ animal.grip.palmBlend+=((animal.grip.rider||animal.grip.support?1:0)-animal.grip.palmBlend)*(1-Math.exp(-dt*18));
+ const relax=carried?0:animal.speed<5?1:0;
+ animal.curl+=(relax-animal.curl)*(1-Math.exp(-dt*(relax?2.3:7.8)));
+ if(carried){
+  animal.touch*=Math.exp(-dt*7);
+  animal.turn*=Math.exp(-dt*7);
+  return;
+ }
+ const seen=sense(animal,fingers);
+ if(seen.distance>60)animal.ready=true;
+ animal.near=animal.ready&&seen.distance<(animal.near?57:46);
+ animal.contact=animal.near&&seen.distance<(animal.contact?7:3);
+ const smooth=1-Math.exp(-dt*12);
+ animal.attention+=((animal.near?1:0)-animal.attention)*smooth;
+ animal.touch+=((animal.contact?1:0)-animal.touch)*smooth;
+ animal.turn+=((animal.near?clamp(seen.lateral/24,-1,1):0)-animal.turn)*smooth;
+ if(!animal.near)animal.active+=dt;
+ const cycle=animal.active%8.2;
+ const walk=explore&&!animal.near&&((cycle>1.6&&cycle<3.6)||(cycle>5.1&&cycle<6.5));
+ const speed=walk?(cycle<4?51:41):0;
+ animal.speed+=(speed-animal.speed)*(1-Math.exp(-dt*(animal.near?29:9)));
+ if(animal.speed<.15)animal.speed=0;
+ animal.distance+=dt*animal.speed;
+ const [x,z,angle]=route(animal.distance);
+ Object.assign(animal,{x,z,angle});
+ animal.action=animal.contact?'指先が触れました':animal.near?'手に気づいて停止':animal.speed>3?'探索中':'においを確認中';
+}
+function preview(){
+ const draw=renderer(gl),sampleDepth=handDepth(gl);
+ let angle=-.27,elevation=.36,center=[43,15,4],last=null;
+ let animal=newAnimal(),demoUntil=0,liftAt=null,focus=false,both=false;
+ function preset(a,e,c,z){
+  angle=a;elevation=e;center=c;$('zoom').value=z;
+  focus=c[0]<0;
+ }
+ $('reset').onclick=()=>animal.carry?preset(0,.078,[7,120,0],105):preset(-.27,.36,[43,15,4],100);
+ $('top').onclick=()=>preset(0,pi/2,[44,12,10],96);
+ $('side').onclick=()=>preset(animal.carry?pi/2:0,.07,[44,17,0],100);
+ $('front').onclick=()=>preset(-.78,.22,[-30,21,0],220);
+ $('mode').onchange=()=>{animal=newAnimal();demoUntil=0;liftAt=null;$('reset').click()};
+ $('touch').onclick=()=>{liftAt=null;releaseGrip(animal.grip,performance.now());demoUntil=performance.now()+3300};
+ $('both').onclick=()=>{$('lift').click();both=true};
+ $('lift').onclick=()=>{both=false;animal=newAnimal();liftAt=performance.now();demoUntil=0;preset(-.23,.22,[35,43,4],95)};
+ let demoTurn=null;
+ function applyRoll(deg){
+  if(!animal.carry)return;
+  animal.carry.matrix=previewBasis(deg);
+  $('roll').value=Math.round(deg);
+ }
+ $('roll').oninput=()=>{demoTurn=null;applyRoll(Number($('roll').value))};
+ $('turnOver').onclick=()=>{demoTurn=performance.now();applyRoll(0)};
+ const stages=Array.from(document.querySelectorAll('.stages button'));
+ function lessonPreview(i){
+  demoUntil=0;liftAt=null;both=false;animal=newAnimal();
+  animal.lesson=lessonState();animal.lesson.step=i;animal.lesson.shift=i>0?13:0;
+  animal.x=animal.lesson.shift*.35;animal.lesson.fold=i>=3?1:0;
+  demoTurn=null;$('rollTools').hidden=i<3;
+  if(i>=3){animal.carry=carryState();animal.carry.shift=[0,125,0];animal.carry.posture=1;applyRoll(0);if(i===4)demoTurn=performance.now()}
+  if(i>=3)preset(0,.078,[7,120,0],105);
+  else preset(i===2?-.38:-.19,i===2?.62:.88,[i===2?3:41,14,0],i===2?140:100);
+  stages.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+  $('stepHelp').textContent=lessons[i][1]+'。';
+ }
+ function switchPanel(value){
+  guided=value;demoTurn=null;$('rollTools').hidden=true;
+  $('guided').setAttribute('aria-pressed',String(value));$('free').setAttribute('aria-pressed',String(!value));
+  $('lessonPanel').hidden=$('practiceNote').hidden=!value;
+  $('freePanel').hidden=$('freeHelp').hidden=value;
+  $('name').textContent=value?'保定実習　持ち上げて観察':'白いマウスの観察';
+  if(value)lessonPreview(0);else $('mode').onchange();
+ }
+ stages.forEach((b,i)=>b.onclick=()=>lessonPreview(i));
+ $('guided').onclick=()=>switchPanel(true);$('free').onclick=()=>switchPanel(false);
+ switchPanel(true);
+ if(location.hash==='#belly')lessonPreview(4);
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e};
+ canvas.onpointermove=e=>{
+  if(!last)return;
+  angle-=(e.clientX-last.clientX)*.01;
+  elevation=clamp(elevation+(e.clientY-last.clientY)*.009,.01,pi/2);last=e;
+ };
+ canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=()=>last=null;
+ function update(t){
+  requestAnimationFrame(update);
+  if(inMR||document.hidden)return;
+  const explore=!guided&&$('mode').value==='walk';
+  const demo=demoUntil-t;
+  const h=43+24*clamp((demo-2050)/1100,0,1);
+  const [dx,dz]=rotateXZ(8+11*sin(demo*.003),3,animal.angle);
+  const virtualFinger=[animal.x+dx,h,animal.z+dz];
+  if(demo>0)animal.ready=true;
+  const elapsed=liftAt===null?Infinity:t-liftAt;
+  const ramp=x=>.5-.5*cos(pi*clamp(x,0,1));
+  const gap=46-31*ramp((elapsed-480)/440)+31*ramp((elapsed-3150)/280);
+  const mid=[8,40+60*ramp((elapsed-1050)/1120)+(both?55*ramp((elapsed-3300)/390):0),0];
+  const showing=elapsed<(both?6900:4000);
+  const receiving=showing&&both&&elapsed>1800&&elapsed<6190;
+  const palmPos=[-135+135*ramp((elapsed-1800)/850)+30*ramp((elapsed-3650)/880),
+   60-48*ramp((elapsed-4800)/960),0];
+  if(!showing)liftAt=null;
+  if(!guided)advance(animal,t,explore&&!showing,demo>0?[[virtualFinger[0],h-7.4,virtualFinger[2]]]:[],
+   showing?[{id:'preview',p:mid,gap}]:[],receiving?[{id:'receiving',p:palmPos,up:1}]:[]);
+  if(guided&&animal.carry&&demoTurn!==null){
+   const phase=clamp((t-demoTurn)/2100,0,1);
+   applyRoll(180*ramp(phase));if(phase>=1)demoTurn=null;
+  }
+  const status=guided?'見本　'+(animal.lesson.step+1)+' / 5　'+lessons[animal.lesson.step][0]:receiving?'両手の見本 ・ '+animal.action:demo>0||showing?'緑は指の見本 ・ '+animal.action:animal.action;
+  if($('status').textContent!==status)$('status').textContent=status;
+  const d=Math.min(devicePixelRatio,2),w=Math.round(canvas.clientWidth*d),hpx=Math.round(canvas.clientHeight*d);
+  if(!w||!hpx)return;
+  if(canvas.width!==w||canvas.height!==hpx){canvas.width=w;canvas.height=hpx}
+  gl.viewport(0,0,w,hpx);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const orbit=angle+(focus?animal.angle:0);
+  const r=[cos(orbit),0,-sin(orbit)],f=[sin(orbit)*cos(elevation),sin(elevation),cos(orbit)*cos(elevation)],u=cross(f,r);
+  const [cx,cz]=rotateXZ(center[0],center[2],animal.angle);
+  const aim=[animal.x+cx,center[1]+(showing?animal.grip.offset[1]*.27:0),animal.z+cz];
+  if(animal.carry&&guided){
+   const c=animal.carry;
+   const ref=focus?[-40,15,0]:[5,14,0];
+   const mid=add(c.shift,add(c.pivot,carryVector(c.matrix,sub(ref,c.pivot))));
+   aim[0]=animal.x+mid[0];aim[1]=mid[1]-(focus?0:2);aim[2]=mid[2];
+  }
+  const view=[r[0],u[0],f[0],0,r[1],u[1],f[1],0,r[2],u[2],f[2],0,-dot(aim,r),-dot(aim,u),-dot(aim,f),1];
+  const k=2*Number($('zoom').value)/100/Math.max(animal.carry?108:234,(showing?180:explore&&!focus?215:animal.carry?151:110)*w/hpx);
+  const projection=[k,0,0,0,0,k*w/hpx,0,0,0,0,-.002,0,0,0,0,1];
+  if(demo>0||showing){
+   const digit=[null,null,...[42,20,0].map(dist=>({
+    p:mul(add(virtualFinger,[dist*.45,dist*.65,dist*.62]),.001),r:.0074+dist*.00003
+   }))];
+   const scaled=view.map((v,i)=>i<12?v*1000:v);
+   const pinch=side=>[null,null,...[41,20,0].map(dist=>({
+    p:mul(add(mid,[dist*.22,dist*.92,side*(gap*.5+dist*.4)]),.001),r:.0075+dist*.00004
+   }))];
+   const models=[];
+   if(!both||demo>0||elapsed<3690)models.push({wrist:null,digits:showing?[pinch(-1),pinch(1),[],[],[]]:[[],digit,[],[],[]]});
+   if(receiving){
+    const joint=(x,y,z,r)=>({p:mul(add(palmPos,[x,y,z]),.001),r:r*.001});
+    const fingers=[-30,-10,10,30].map((z,i)=>[-24,19,43,58,70-Math.abs(i-1)*5].map((x,j)=>joint(x,-11+Math.max(0,x-36)*.18,z,[12,11,9,8,7][j])));
+    const thumb=[joint(-24,-11,30,12),joint(-8,-9,43,10),joint(7,-5,48,9),joint(20,-3,49,8)];
+    models.push({wrist:joint(-47,-17,0,17),digits:[thumb,...fingers]});
+   }
+   sampleDepth.update(models);
+   sampleDepth.draw(projection,scaled,true);
+  }
+  draw(projection,view,[0,0,0],1,0,t,!animal.carry,animal)
+ }
+ requestAnimationFrame(update)
+}
+if(gl)preview();else $('hint').textContent='立体表示にはWebGLが必要です。';
+async function check(){try{if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-ar')){button.disabled=true;note.textContent='このブラウザーではMRを開始できません。画面上の模型をドラッグして観察できます。'}}catch{note.textContent='Quest Browserで直接開いてください。'}}
+check();
+const vertex='attribute vec3 pos;attribute vec2 uv;uniform mat4 proj,view;varying vec2 tex;void main(){tex=uv;gl_Position=proj*view*vec4(pos,1.);}';
+const fragment='precision mediump float;varying vec2 tex;uniform sampler2D img;void main(){gl_FragColor=texture2D(img,tex);if(gl_FragColor.a<0.02)discard;}';
+function graphics(gl){
+ function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+ const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ for(const [attr,size,offset] of [['pos',3,0],['uv',2,12]]){const l=gl.getAttribLocation(p,attr);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,20,offset)}
+ const view=gl.getUniformLocation(p,'view'),proj=gl.getUniformLocation(p,'proj');
+ function surface(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);for(const key of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR);return{c,t,g:c.getContext('2d')}}
+ function upload(s){gl.bindTexture(gl.TEXTURE_2D,s.t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s.c)}
+ const ring=surface(256,256),g=ring.g;g.beginPath();g.arc(128,128,104,0,2*Math.PI);g.lineWidth=24;g.strokeStyle='#124237';g.stroke();g.lineWidth=11;g.strokeStyle='#8dffcf';g.stroke();upload(ring);
+ const hud=surface(1024,160);let prev='';
+ function label(a,b){if(prev===a+b)return;prev=a+b;const g=hud.g;g.clearRect(0,0,1024,160);g.fillStyle='rgba(12,49,41,.91)';g.fillRect(0,0,1024,160);g.fillStyle='#fff';g.font='bold 48px sans-serif';g.fillText(a,24,64,975);g.font='32px sans-serif';g.fillText(b,24,126,975);upload(hud)}
+ function quad(s,center,right,up,w,h){const data=[];for(const [x,y] of [[-1,1],[-1,-1],[1,1],[1,-1]]){for(let j=0;j<3;j++)data.push(center[j]+right[j]*x*w/2+up[j]*y*h/2);data.push((x+1)/2,(1-y)/2)}gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.bindTexture(gl.TEXTURE_2D,s.t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ return{label,draw(v,head,target,show){
+ gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ for(const [attr,size,offset] of [['pos',3,0],['uv',2,12]]){
+ const l=gl.getAttribLocation(p,attr);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,20,offset)}
+ gl.uniformMatrix4fv(view,false,v.transform.inverse.matrix);gl.uniformMatrix4fv(proj,false,v.projectionMatrix);if(target)quad(ring,target,[1,0,0],[0,0,1],.07,.07);if(!show)return;const m=head.matrix,center=[0,1,2].map(i=>m[12+i]-m[8+i]*.7+m[4+i]*.18);quad(hud,center,m.slice(0,3),m.slice(4,7),.62,.097)}}
+}
+async function start(){
+ button.disabled=true;
+ let session,pad,animal=newAnimal();
+ try{
+  const training=guided,side=$('hand').value,scale=Number($('size').value)/95*.001,offset=Number($('offset').value)/1000;
+  session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local','hand-tracking']});
+  inMR=true;
+  session.addEventListener('end',()=>{inMR=false;pad?.remove();button.disabled=false;note.textContent=training?'実習を終了しました。この配置で一巡した回数　'+(animal?.lesson?.rounds||0)+' 回':'観察を終了しました。'},{once:true});
+  if(session.environmentBlendMode==='opaque')throw Error('パススルーが必要です。');
+  pad=document.createElement('canvas');pad.id='pad';document.body.append(pad);
+  const ctx=pad.getContext('webgl',{alpha:true,depth:true,xrCompatible:true});
+  if(!ctx)throw Error('WebGLを利用できません。');
+  await ctx.makeXRCompatible();
+  const layer=new XRWebGLLayer(session,ctx,{alpha:true,depth:true});
+  session.updateRenderState({baseLayer:layer,depthNear:.03,depthFar:10});
+  const space=await session.requestReferenceSpace('local'),ui=graphics(ctx),draw=renderer(ctx);
+  const explore=!guided&&$('mode').value==='walk';
+  const width=Number($('mask').value),mask=width?handDepth(ctx):null;
+  let anchor=null,held=null,armed=false,yaw=0,point=null,placedAt=0;
+  function disarm(){held=null;armed=false;point=null}
+  space.addEventListener('reset',()=>{anchor=null;disarm()});
+  session.addEventListener('visibilitychange',()=>{disarm();releaseGrip(animal.grip,animal.time||0);if(animal.carry)resetPractice(animal)});
+  function frame(t,f){
+   session.requestAnimationFrame(frame);
+   const pose=f.getViewerPose(space);
+   if(!pose){disarm();releaseGrip(animal.grip,t);if(animal.carry)endCarry(animal,t);return}
+   const hand=Array.from(session.inputSources).find(i=>i.handedness===side&&i.hand)?.hand;
+   function tip(name){const j=hand?.get(name+'-tip');return j?f.getJointPose(j,space)?.transform.position:null}
+   const a=tip('index-finger'),b=tip('thumb');
+   if(!a||!b)disarm();
+   else{
+    const gap=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+    const next=[(a.x+b.x)/2,(a.y+b.y)/2+offset,(a.z+b.z)/2];
+    point=point?add(mul(point,.72),mul(next,.28)):next;
+    if(gap>.035)armed=true;
+    let far=true;
+    if(anchor){
+     const [x,,z]=localFinger({x:next[0],y:next[1],z:next[2]},anchor,yaw,scale);
+     far=!animal.carry&&Math.hypot(x-animal.x,z-animal.z)*scale>=.15&&!animal.grip.owner&&!animal.grip.rider&&!animal.grip.release;
+     if(!far&&gap<.024)armed=false;
+    }
+    if(armed&&far&&gap<.024){
+     held??=t;
+     if(t-held>=1000){
+      if(anchor)anchor=null;
+      else{
+       anchor=point.slice();placedAt=t;animal=newAnimal();
+       const m=pose.transform.matrix;
+       yaw=Math.atan2(-m[2],m[0])-(training?pi/2:0);
+       if(training){animal.lesson=lessonState();animal.action='指を開いてください'}
+      }
+      disarm()
+     }
+    }else held=null
+   }
+   if(anchor){
+    const fingers=[],hands=[],pinches=[],palms=[];
+    let left=null;
+    for(const input of session.inputSources){
+     if(!input.hand)continue;
+     const sample=readHand(f,space,input.hand,width||1);
+     if(mask)hands.push(sample);
+     if(training&&input.handedness==='left')left=leftPose(sample,anchor,yaw,scale);
+     const palm=palmSample(sample,input.handedness,anchor,yaw,scale);
+     if(palm)palms.push(palm);
+     const tip=sample.digits[1][4];
+     if(tip){
+      const [x,y,z]=tip.p;
+      const pt=localFinger({x,y,z},anchor,yaw,scale);
+      fingers.push(pt);
+      const thumb=sample.digits[0][3];
+      if(thumb){
+       const [tx,ty,tz]=thumb.p;
+       const other=localFinger({x:tx,y:ty,z:tz},anchor,yaw,scale);
+       pinches.push({id:input.handedness,p:mul(add(pt,other),.5),gap:Math.hypot(x-tx,y-ty,z-tz)*1000});
+      }
+      // Include the lower surface of the fingertip when stroking the back.
+      fingers.push([pt[0],pt[1]-tip.r/(scale*(width||1)),pt[2]]);
+     }
+    }
+    mask?.update(hands);
+    if(t-placedAt>450){
+     if(training){
+      const eye=pose.transform.position;
+      practiceFrame(animal,t,pinches,left,eye?localFinger(eye,anchor,yaw,scale):null);
+     }
+     else advance(animal,t,explore,fingers,pinches,palms);
+    }
+   }
+   const busy=animal.grip.owner!==null||animal.grip.rider||animal.grip.release;
+   const prompt=animal.grip.rider?'手のひらを台の近くまで下げると戻ります':animal.grip.support?'つまんだ指を開いてみましょう':animal.grip.release?'元の場所に戻ります':'反対の手のひらを上にして足の下へ';
+   const title=held!==null&&anchor?'置き直し':anchor?animal.action:'台の上に輪を合わせる';
+   const help=held!==null?'そのまま保持　'+Math.floor((t-held)/100)*10+'%':anchor?(busy?prompt:animal.near?'背中をつまんで手を上げてみましょう':'手を開いてから背中をつまんでください'):(side==='left'?'左手':'右手')+'を開き、親指と人差し指を1秒つまむ';
+   ui.label(title,training&&anchor&&held===null?animal.lesson.help:help);
+   ctx.bindFramebuffer(ctx.FRAMEBUFFER,layer.framebuffer);ctx.clearColor(0,0,0,0);ctx.clear(ctx.COLOR_BUFFER_BIT|ctx.DEPTH_BUFFER_BIT);
+   for(const v of pose.views){
+    const r=layer.getViewport(v);ctx.viewport(r.x,r.y,r.width,r.height);
+    if(anchor)mask?.draw(v.projectionMatrix,v.transform.inverse.matrix);
+    if(anchor)draw(v.projectionMatrix,v.transform.inverse.matrix,anchor,scale,yaw,t,false,animal);
+    const quiet=training&&animal.lesson?.observed&&t-animal.lesson.doneAt>2400&&animal.carry&&!animal.carry.returning&&animal.lesson.lost===null;
+    ui.draw(v,pose.transform,anchor?null:point,!quiet&&(!anchor||held!==null||training||busy||animal.near||t-placedAt<3500))
+   }
+  }
+  session.requestAnimationFrame(frame)
+ }catch(err){
+  if(session)try{await session.end()}catch{}
+  inMR=false;pad?.remove();button.disabled=false;note.textContent='MRを開始できませんでした。手の追跡と権限をご確認ください。 '+err.message
+ }
+}
+button.onclick=start;
+</script></html>
