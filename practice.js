@@ -33,12 +33,20 @@ function blendRotation(a,b,u){
  const weight=dot(a,b)<0?-u:u;
  return unit(add(mul(a,1-u),mul(b,weight)));
 }
-// Manual settings keep the V9/V10 motion. Thumb presets use the left palm frame.
-const defaultGripTilt='thumb';
+// In the marked Quest view, the previous long axis leans ~44° right of
+// vertical and the requested one ~10° left. Apply the difference ONCE in
+// the hand plane. It must never depend on the viewer or turn the belly.
+const defaultGripTilt='palm';
+const palmCorrection=54;
 // At full lift the pad/index contact rests on the upper back behind the ears.
 // Keep the original tabletop pivot so the acquisition and return stay continuous.
 const heldContact=[-30,30,0];
-const thumbTrim={thumb:0,thumbLeft:10,thumbRight:-10};
+const thumbTrim={
+ palm:palmCorrection,
+ left5:palmCorrection+5,left10:palmCorrection+10,left20:palmCorrection+20,
+ right5:palmCorrection-5,right10:palmCorrection-10,right20:palmCorrection-20,
+ thumb:0,thumbLeft:10,thumbRight:-10
+};
 function useThumb(mode){return Object.hasOwn(thumbTrim,mode)}
 // In the palm frame, +X runs from index to pinky, +Y points to the knuckles
 // and +Z is the palm normal. Mouse -X points to its nose, -Y to its belly.
@@ -65,11 +73,12 @@ function previewBasis(degrees,setting=defaultGripTilt){
  const d=degrees*Math.PI/180;
  const upright=[0,-1,0, Math.sin(d),0,Math.cos(d), -Math.cos(d),0,Math.sin(d)];
  if(!useThumb(setting))return withGripTilt(upright,setting-18);
- // Illustrative palm and thumb directions from the user's sketch, in the
- // plane seen at full roll. Only the preview uses these example measurements.
- const a=34*Math.PI/180,t=42*Math.PI/180;
+ // The previous preview assumed an already upright grip. Reproduce the
+ // observed V12 axis instead. Only the combined angle is known from the
+ // frame, so choose a reference basis with its forward axis along that line.
+ const a=44*Math.PI/180;
  const palm=[Math.cos(a),-Math.sin(a),0, Math.sin(a),Math.cos(a),0, 0,0,1];
- const end=thumbFrame(palm,[-Math.sin(t),Math.cos(t)],thumbTrim[setting]);
+ const end=thumbFrame(palm,[0,1],thumbTrim[setting]);
  const roll=Math.PI-d;
  const spin=[1,0,0, 0,Math.cos(roll),Math.sin(roll), 0,-Math.sin(roll),Math.cos(roll)];
  return [0,3,6].flatMap(i=>carryVector(end,spin.slice(i,i+3)));
