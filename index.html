@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>両手で持ち上げて観察 ｜ MR実習室 v14</title>
+<title>両手で持ち上げて観察 ｜ MR実習室 v14.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#183e37;font:16px/1.7 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:0 5% 40px}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:22px 0;border-bottom:1px solid #ccd8d2}a{color:#22685a;text-underline-offset:4px}h1{margin:24px 0 14px;font-size:clamp(25px,4vw,38px);letter-spacing:.025em}button,select{font:inherit;color:inherit;border:1px solid #c4d2cc;border-radius:9px;background:white;padding:8px 14px;cursor:pointer}button:hover{background:#e6efeb}#start{background:#126451;color:white;border:0;padding:12px 28px;font-weight:bold}#start:disabled{opacity:.55}figure{margin:0;position:relative;background:radial-gradient(ellipse at 50% 30%,#eff3ef,#a6bdbb);border-radius:18px;overflow:hidden}#screen{width:100%;height:clamp(270px,45vw,455px);display:block;cursor:grab;touch-action:none}#screen:active{cursor:grabbing}figcaption{position:absolute;left:18px;bottom:12px;color:#294c49;font-size:13px;pointer-events:none}.row{margin:12px 0}.tools{display:flex;gap:6px;flex-wrap:wrap}section{border-top:1px solid #ccd8d2;margin-top:24px;padding-top:14px}h2{font-size:20px;margin:0}p{margin:8px 0}#note,footer{font-size:14px;color:#526960}footer{margin-top:24px}#pad{position:fixed;width:1px;height:1px;pointer-events:none}input{accent-color:#126451;vertical-align:middle}label{white-space:nowrap}@media(max-width:550px){button,select{font-size:14px;padding:8px 10px}nav{font-size:14px}}
 [hidden]{display:none!important}.tabs{display:flex;gap:4px;background:#dfe9e4;padding:4px;border-radius:12px;width:fit-content;margin:20px 0}.tabs button{background:transparent;border:0;font-weight:600}.tabs [aria-pressed=true]{background:#165b4c;color:white}.stages{display:flex;flex-wrap:wrap;gap:6px}.stages button{font-size:14px;flex:1;white-space:nowrap;padding:9px}.stages button[aria-pressed=true]{border-color:#167562;color:#11564a;background:#d9eee4;font-weight:bold}#stepHelp{min-height:1.8em;color:#30574e;font-size:15px}#practiceNote{background:#e6eee7;padding:14px 18px;border-radius:12px}#practiceNote p{margin:3px 0}#status{background:#f5fbf3dd;padding:3px 9px;border-radius:7px;max-width:90%}
 #rollTools{padding:6px 12px;background:#e3eee6;border-radius:12px}#roll{width:clamp(110px,25vw,295px)}#turnOver{color:white;background:#166554;border-color:#166554}#practiceNote p{margin-top:8px}.stages button{font-weight:550}#name{margin:12px 0;font-size:clamp(22px,3.3vw,33px)}#stepHelp{font-size:16px;margin:12px 0}.tabs{margin-bottom:10px}#status{font-size:14px} @media(max-width:640px){.stages button{font-size:13px;padding:6px 7px}.stages{gap:4px}.tabs{margin-top:14px}nav{padding:14px 0}#rollTools{justify-content:center}#practiceNote{font-size:15px}}
 </style>
 <main>
-<nav><strong>MR実習室　<span style="color:#12765c">V14</span></strong><a href="cotton.html">乾綿を移す →</a></nav>
+<nav><strong>MR実習室　<span style="color:#12765c">V14.1</span></strong><a href="cotton.html">乾綿を移す →</a></nav>
 <div class="tabs"><button id="guided" aria-pressed="true">保定実習</button><button id="free" aria-pressed="false">自由観察</button></div>
 <h1 id="name">保定実習　持ち上げて観察</h1>
 <div id="lessonPanel">
@@ -51,12 +51,12 @@
 <p id="note" role="status"></p></section>
 <footer>手の輪郭は関節の位置から推定します。手が見えにくい角度では、境界がずれることがあります。ICRを想定した試作模型です。動きと接触反応は演出です。探索には約40cm四方の平面を用意してください。頭胴長は仮の設定値です。網蓋は画面見本のみで表示します。</footer>
 </main>
-<script src="pose.js?v=14"></script>
-<script src="held-tail.js?v=14"></script>
-<script src="limbs.js?v=14"></script>
-<script src="practice.js?v=14"></script>
-<script src="motion.js?v=14"></script>
-<script src="hands.js?v=14"></script>
+<script src="pose.js?v=14.1"></script>
+<script src="held-tail.js?v=14.1"></script>
+<script src="limbs.js?v=14.1"></script>
+<script src="practice.js?v=14.1"></script>
+<script src="motion.js?v=14.1"></script>
+<script src="hands.js?v=14.1"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -231,7 +231,7 @@ const allCount=indices.length;
 if(vertices.length/9>65535)throw Error('mesh limit');
 const mouseVS=`
 attribute vec3 pos,normal,color,heldPos,heldNormal,heldColor;
-uniform float posture;
+uniform float posture,heldYaw;
 attribute float part;
 uniform mat4 projection,view;
 uniform vec3 anchor,motion;
@@ -288,7 +288,7 @@ void main(){
   float head=1.-smoothstep(-30.,-12.,pos.x);
   float sniff=(.55+.45*cos(3.*time))*(1.-.6*contact);
   float headTurn=head*(.095*sin(2.15*time)+.045*sin(.91*time)+.30*look);
-  headTurn=mix(headTurn,part==4.?0.:head*(.135+.012*sin(time*1.8)),held);
+  headTurn=mix(headTurn,part==4.?0.:head*heldYaw,held);
   p.xz=vec2(-16.,0.)+rotate(headTurn)*(p.xz-vec2(-16.,0.));
   n.xz=rotate(headTurn)*n.xz;
   p.y+=head*(1.2*sin(2.65*time)*sniff+attention*2.5-contact*3.*(1.-held));
@@ -365,7 +365,7 @@ function renderer(gl){
  gl.bindBuffer(gl.ARRAY_BUFFER,targetBuffer);gl.bufferData(gl.ARRAY_BUFFER,targetData,gl.STATIC_DRAW);
  const targetAttrs=['heldPos','heldNormal','heldColor'].map(name=>gl.getAttribLocation(program,name));
  const attrs=['pos','normal','color'].map(name=>gl.getAttribLocation(program,name));
- const loc=Object.fromEntries(['projection','view','anchor','scale','yaw','time','motion','response','travel','pace','lift','lesson','wrist','pivot','carryShift','posture'].map(name=>[name,gl.getUniformLocation(program,name)]));
+ const loc=Object.fromEntries(['projection','view','anchor','scale','yaw','time','motion','response','travel','pace','lift','lesson','wrist','pivot','carryShift','posture','heldYaw'].map(name=>[name,gl.getUniformLocation(program,name)]));
  return (projection,view,anchor,scale,yaw,time,grid,animal)=>{
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
   gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
@@ -387,6 +387,7 @@ function renderer(gl){
   gl.uniform3fv(loc.lift,animal.grip.offset);
   const c=animal.carry;
   gl.uniform1f(loc.posture,c?c.posture:0);
+  gl.uniform1f(loc.heldYaw,heldHeadYaw(animal.gripTilt,time*.001));
   gl.uniformMatrix3fv(loc.wrist,false,c?c.matrix:restBasis);
   gl.uniform3fv(loc.pivot,c?c.pivot:[0,0,0]);
   gl.uniform3fv(loc.carryShift,c?c.shift:[0,0,0]);
@@ -493,12 +494,13 @@ function preview(){
  function applyRoll(deg){
   if(!animal.carry)return;
   const c=animal.carry,mode=selectedTilt(),nominal=previewBasis(deg);
+  animal.gripTilt=mode;
   c.matrix=previewBasis(deg,mode);
   // Compare holds against the same reference hand. Keep the default body
   // centred, preserving the shoulder as pivot when comparing different tilts.
   const mm=95/(Number($('size').value)||95);
-  const adjustment=sub(gripDisplacement(mode,selectedPosition(),15,mm),
-                       gripDisplacement(defaultGripTilt,0,15,mm));
+  const adjustment=sub(gripDisplacement(mode,selectedPosition(),11.5,mm),
+                       gripDisplacement(defaultGripTilt,0,11.5,mm));
   const pivot=sub(heldContact,c.pivot);
   c.shift=add([0,125,0],add(carryVector(nominal,adjustment),
               sub(carryVector(nominal,pivot),carryVector(c.matrix,pivot))));

@@ -33,10 +33,11 @@ function blendRotation(a,b,u){
  const weight=dot(a,b)<0?-u:u;
  return unit(add(mul(a,1-u),mul(b,weight)));
 }
-// V13 leans 17 degrees toward the thumb in the reference view. Undo that
-// amount in the palm plane. Nothing tracks the screen or the viewer.
+// V13's nose-to-rump line leans 17 degrees in the reference view. The
+// independent muzzle yaw hid another 2.9 degrees of body lean. Straighten
+// both in the hand frame, never relative to the camera.
 const defaultGripTilt='palm';
-const palmCorrection=37;
+const palmCorrection=34.1;
 const heldContact=[-30,30,0];
 const palmTrims={
  palm:palmCorrection,
@@ -45,6 +46,9 @@ const palmTrims={
 };
 const thumbTrim={...palmTrims,v13:54,thumb:0,thumbLeft:10,thumbRight:-10};
 function usesCrease(mode){return Object.hasOwn(palmTrims,mode)}
+function heldHeadYaw(mode=defaultGripTilt,seconds=0){
+ return usesCrease(mode)?0:.135+.012*Math.sin(seconds*1.8);
+}
 function useThumb(mode){return Object.hasOwn(thumbTrim,mode)}
 // In the palm frame, +X runs from index to pinky, +Y points to the knuckles
 // and +Z is the palm normal. Mouse -X points to its nose, -Y to its belly.
@@ -70,20 +74,20 @@ function withGripTilt(wrist,degrees){
 // Estimate the contact-to-crease distance at acquisition. Limit variation
 // with a hand-width prior and freeze it for the entire hold.
 function creaseDistance(pose){
- if(!pose.thumbUV||!pose.ipUV||!Number.isFinite(pose.widthMM))return 15;
+ if(!pose.thumbUV||!pose.ipUV||!Number.isFinite(pose.widthMM))return 11.5;
  const side=thumbFrame(restBasis,pose.thumbUV,palmCorrection).slice(6,8);
  const width=clamp(pose.widthMM,48,72);
- return clamp(-.70*dot(pose.ipUV,side),.21*width,.28*width);
+ return clamp(-.55*dot(pose.ipUV,side),.17*width,.23*width);
 }
-function gripDisplacement(mode,trim=0,distance=15,mm=1){
+function gripDisplacement(mode,trim=0,distance=11.5,mm=1){
  return usesCrease(mode)?[3.5*mm,0,(clamp(trim,-10,10)-distance)*mm]:[0,0,0];
 }
 function previewBasis(degrees,setting=defaultGripTilt){
  const d=degrees*Math.PI/180;
  const upright=[0,-1,0, Math.sin(d),0,Math.cos(d), -Math.cos(d),0,Math.sin(d)];
  if(!useThumb(setting))return withGripTilt(upright,setting-18);
- // The reference hand puts the previous 54-degree trim at -17 degrees.
- const a=37*Math.PI/180;
+ // Match the observed V13 line after its independent muzzle rotation.
+ const a=34.1*Math.PI/180;
  const palm=[Math.cos(a),-Math.sin(a),0, Math.sin(a),Math.cos(a),0, 0,0,1];
  const end=thumbFrame(palm,[0,1],thumbTrim[setting]);
  const roll=Math.PI-d;
@@ -228,7 +232,7 @@ function practiceFrame(a,t,hands,pose,viewer){
  q.fold=clamp((t-q.gripSince)/gripDuration,0,1);
  if(q.fold<1)return;
  a.carry=carryState();
- a.carry.crease=q.sampleTime?q.distanceSum/q.sampleTime:15;a.carry.mm=pose.mm??1;
+ a.carry.crease=q.sampleTime?q.distanceSum/q.sampleTime:11.5;a.carry.mm=pose.mm??1;
  a.carry.thumbUV=Math.hypot(...q.thumbSum)>1?unit(q.thumbSum):null;
  a.carry.startBasis=pose.basis.slice();a.carry.startCenter=pose.center.slice();
  q.fold=1;a.touch=1;move(3);cue();
