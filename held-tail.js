@@ -3,7 +3,7 @@
 // be transformed. Both eyes receive the same chain, with the first ring fixed.
 const heldTailBends=new WeakMap();
 function heldTailPath(animal,t,restPath){
- const carry=animal.carry;
+ const carry=animal.carry||animal.roam?.liftPose;
  if(!carry||restPath.length<2)return restPath;
  const {matrix:m,pivot,shift}=carry,root=restPath[0];
  const ux=m[1],uy=m[4],uz=m[7];
@@ -36,9 +36,16 @@ function heldTailPath(animal,t,restPath){
   let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
   const length=Math.hypot(dx,dy,dz);
   if(length<1e-8){result.push([x,y,z]);continue}
-  const u=i/n,bend=arc*(1-Math.exp(-(travel+length*.5)/reach));
+  const u=i/n;
+  // In a tail drag, gravity acts on the free section past the fingers.
+  const free=Math.max(0,travel+length*.5-(carry.ring||0)*length);
+  const bend=arc*(1-Math.exp(-free/reach));
   travel+=length;
   const curl=Math.sin(bend),sway=.024*u*Math.sin(t*.0024-3*u);
+  if(carry.ring&&i<=carry.ring){
+   x+=dx;y+=dy;z+=dz;height+=ux*dx+uy*dy+uz*dz;
+   result.push([x,y,z]);continue;
+  }
   dx=dx/length*(1-lift)+lift*Math.cos(bend);
   dy=dy/length*(1-lift)+lift*(by*curl-bz*sway);
   // A relaxed root curves slightly to one side when the body hangs vertically.

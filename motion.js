@@ -135,6 +135,7 @@ function tailPath(a,t){
   }
   return delayed(age);
  }
+ const pin=a.roam?.tailPin;
  let [x,y,z]=out[0];
  for(let i=1;i<=tailSteps;i++){
   const u=(i-.5)/tailSteps;
@@ -147,11 +148,20 @@ function tailPath(a,t){
   const slope=(.71*Math.exp(-u*5)+hanging*(1.49-1.16*Math.exp(-u*9)))*(1-.86*supported);
   const floor=2.35*(1-u)+.34-h*(1-supported);
   const freeDrop=ds*sin(Math.min(1.53,slope));
-  const drop=freeDrop*Math.tanh(Math.max(0,y-floor)*.14/freeDrop);
-  const run=Math.sqrt(ds*ds-drop*drop);
+  let drop=freeDrop*Math.tanh(Math.max(0,y-floor)*.14/freeDrop);
   const turn=yaw-previousHeading(u);
   const lag=1.46*turn*(1-Math.exp(-u*8));
-  const angle=angleBase+1.92*Math.tanh(lag/1.92)*(1-.85*hanging);
+  let angle=angleBase+1.92*Math.tanh(lag/1.92)*(1-.85*hanging);
+  if(pin&&i<pin.ring+15){
+   // Follow the originally grasped curve up to the fingers. Blend tangent
+   // directions past them so turning never stretches the remaining chain.
+   const p=pin.path[i-1],q=pin.path[i],u=clamp((i-pin.ring)/15,0,1);
+   const w=pin.weight*(1-u*u*(3-2*u));
+   const turn=Math.atan2(q[2]-p[2],q[0]-p[0])-angle;
+   angle+=w*Math.atan2(sin(turn),cos(turn));
+   drop+=(p[1]-q[1]-drop)*w;
+  }
+  const run=Math.sqrt(Math.max(0,ds*ds-drop*drop));
   x+=run*cos(angle);z+=run*sin(angle);y-=drop;
 
   out.push([x,y,z]);
@@ -163,7 +173,7 @@ function tailMesh(){
  const data=new Float32Array((tailSteps+1)*(tailSides+1)*9);
  const ring=Array.from({length:tailSides+1},(_,i)=>[cos(tau*i/tailSides),sin(tau*i/tailSides)]);
  return (animal,t)=>{
-  const rest=tailPath(animal,t),path=animal.carry?heldTailPath(animal,t,rest):rest;
+  const rest=tailPath(animal,t),path=animal.carry||animal.roam?.liftPose?heldTailPath(animal,t,rest):rest;
   let k=0,right=[0,0,1];
   for(let i=0;i<=tailSteps;i++){
    const u=i/tailSteps,c=path[i],radius=.24+2.56*(1-u)**1.23;
@@ -185,15 +195,14 @@ function tailMesh(){
 // Guided practice has its own bounded route, independent of free observation.
 // The two loops meet at the placement point with the same tangent. Sampling
 // by arc length avoids jumps in velocity at the joins between Bezier spans.
-function makeRoamPath(){
- const spans=[
+function makeRoamPath(start={x:0,z:0,angle:0},spans=[
   [-34,0,-73,-11,-73,17],[-73,42,-54,53,-32,53],
   [12,53,-3,-50,41,-50],[63,-50,74,-38,74,-16],[74,11,35,0,0,0],
   [-36,0,-64,4,-64,-21],[-64,-44,-44,-53,-23,-53],
   [26,-53,-6,45,38,45],[64,45,76,31,76,14],[76,-11,36,0,0,0]
- ];
- const path=[{x:0,z:0,angle:0,d:0}];
- let x=0,z=0;
+ ]){
+ let {x,z}=start;
+ const path=[{...start,d:0}];
  for(const [u,v,w,y,ex,ez] of spans){
   for(let j=1;j<=48;j++){
    const f=j/48,g=1-f;
@@ -209,26 +218,69 @@ function makeRoamPath(){
  return path;
 }
 let roamingPath;
-function roamPoint(distance){
- const path=roamingPath??=makeRoamPath();
- const d=distance%path.at(-1).d;
+function roamPoint(distance,r){
+ let path=roamingPath??=makeRoamPath();
+ let d=(distance+(r?.phase??0))%path.at(-1).d,turn=r?.turnOffset??0;
+ if(r?.join&&distance<r.join.end){
+  path=r.join.path;d=distance-r.join.start;turn=0;
+ }
  let lo=0,hi=path.length-1;
  while(hi-lo>1){
   const mid=(lo+hi)>>1;
   if(path[mid].d<d)lo=mid;else hi=mid;
  }
  const a=path[lo],b=path[hi],t=(d-a.d)/(b.d-a.d);
- return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,angle:a.angle+(b.angle-a.angle)*t};
+ return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,angle:a.angle+(b.angle-a.angle)*t+turn};
 }
 function enableRoaming(a,rate=1){
  a.roam={...roamPoint(0),rate,time:null,elapsed:0,pull:0,velocity:0};
  a.distance=0;a.x=0;a.z=0;a.angle=0;a.speed=0;
 }
+// Connect the actual set-down point to a forward-facing stretch of the
+// original route. Keep the gait clock and tail history independent of phase.
+function resumeRoaming(a){
+ const r=a.roam;
+ if(!r||!r.rate)return;
+ r.velocity=0;
+ const old=roamPoint(a.distance,r);
+ if(Math.hypot(old.x-r.x,old.z-r.z,old.angle-r.angle)<1e-7)return;
+ const wrap=v=>Math.atan2(sin(v),cos(v));
+ const inside=(x,z)=>x>=Math.min(r.x,-76)&&x<=Math.max(r.x,76)&&z>=Math.min(r.z,-53)&&z<=Math.max(r.z,53);
+ let best=Infinity,goal;
+ for(const p of roamingPath){
+  const dx=p.x-r.x,dz=p.z-r.z,d=Math.hypot(dx,dz);
+  if(d<31)continue;
+  const h=Math.min(36,d/3);
+  if(!inside(p.x+h*cos(p.angle),p.z-h*sin(p.angle)))continue;
+  const heading=Math.atan2(dz,-dx),entry=wrap(p.angle-heading);
+  if(Math.abs(entry)>1.05)continue;
+  const steer=wrap(heading-r.angle);
+  const score=d+53*Math.abs(steer)+42*Math.abs(entry);
+  if(score<best){best=score;goal={p,d,steer}}
+ }
+ if(!goal){
+  const p=roamingPath[0],d=Math.hypot(r.x,r.z);
+  goal={p,d,steer:wrap(Math.atan2(-r.z,r.x)-r.angle)};
+ }
+ const {p,d,steer}=goal;
+ // A partial turn on the spot keeps the connector from doubling back.
+ const h=Math.min(36,d/3);
+ const start={x:r.x,z:r.z,angle:r.angle+steer-clamp(steer,-.78,.78)};
+ // Both control handles must be inside the work area without changing
+ // the final tangent. Turn in place first if the initial handle would leave.
+ if(!inside(r.x-h*cos(start.angle),r.z+h*sin(start.angle)))start.angle=r.angle+steer;
+ const path=makeRoamPath(start,[[r.x-h*cos(start.angle),r.z+h*sin(start.angle),
+  p.x+h*cos(p.angle),p.z-h*sin(p.angle),p.x,p.z]]);
+ const end=a.distance+path.at(-1).d,length=roamingPath.at(-1).d;
+ r.phase=(p.d-end%length+length)%length;
+ r.turnOffset=Math.round((path.at(-1).angle-p.angle)/tau)*tau;
+ r.join={path,start:a.distance,end};
+}
 function advanceRoaming(a,t){
  const r=a.roam;
  const dt=r.time===null?0:clamp((t-r.time)*.001,0,.05);
  r.time=t;
- const locked=!!(a.lesson.from||a.carry);
+ const locked=!!(a.lesson.from||a.carry||r.liftPose);
  // Ease the change in head posture on contact and let the carry animation
  // take over once the left hand owns the model.
  if(!a.carry)a.touch+=((locked?.65:0)-a.touch)*(1-Math.exp(-dt*11));
@@ -238,20 +290,38 @@ function advanceRoaming(a,t){
   r.velocity=0;
   a.speed*=Math.exp(-dt*28);
   if(a.speed<.5)a.speed=0;
- }else{
+ }else if(r.join&&a.distance===r.join.start&&Math.abs(r.angle-r.join.path[0].angle)>1e-6){
+  const turn=dt*4.6*r.rate;
+  r.angle+=clamp(r.join.path[0].angle-r.angle,-turn,turn);
+  a.speed=0;
+ }else if(r.rate){
   r.elapsed+=dt;
   const e=r.elapsed;
   // Short bouts of sniffing present a target between faster runs.
   const pulse=.5+.5*cos(2.65*e+.66*sin(1.47*e));
   const run=clamp((pulse-.10)/.18,0,1);
   const target=(114+31*sin(3.2*e)+15*cos(1.13*e))*run*run*(3-2*run);
-  const ahead=roamPoint(a.distance+12);
+  const ahead=roamPoint(a.distance+12,r);
   const bend=Math.abs(Math.atan2(sin(ahead.angle-r.angle),cos(ahead.angle-r.angle)));
   const speed=r.rate*Math.min(target,48/Math.max(bend,.01));
   r.velocity+=(speed-r.velocity)*(1-Math.exp(-dt*(speed<r.velocity?16:9)));
   if(r.velocity<.5)r.velocity=0;
-  a.distance+=r.velocity*dt;
-  Object.assign(r,roamPoint(a.distance));
+  let step=r.velocity*dt;
+  // Limit angular speed on short connectors, including long XR frames.
+  if(r.join){
+   const turnsTooFast=d=>Math.abs(roamPoint(a.distance+d,r).angle-r.angle)>dt*5;
+   if(turnsTooFast(step)){
+    let lo=0,hi=step;
+    for(let i=0;i<10;i++){
+     const mid=(lo+hi)/2;
+     if(turnsTooFast(mid))hi=mid;else lo=mid;
+    }
+    step=lo;
+   }
+  }
+  a.distance+=step;
+  if(step>0)Object.assign(r,roamPoint(a.distance,r));
+  if(r.join&&a.distance>=r.join.end)r.join=null;
   a.speed=r.velocity;
  }
  a.curl+=((a.speed<8?1:0)-a.curl)*(1-Math.exp(-dt*(a.speed<8?2.3:10)));

@@ -1,7 +1,7 @@
 // Thresholds are for the virtual model only. The tracker measures no force.
 const lessons=[
  ['右手で尾をつまむ','右手を開き、尾のオレンジ色の部分をつまむと落ち着きます'],
- ['右手を尾の方向へ','そのまま網に沿って、尾のほうへ少し動かします'],
+ ['手前に移して置く','右手を手前へ動かします。少し浮かせたら、網の高さまで戻します'],
  ['左手で背中をつかむ','左の人差し指を第2関節から内側に曲げ、親指をその横に添えます'],
  ['左手で持ち上げる','右手を離しても大丈夫です。左手の形を保って持ち上げます'],
  ['お腹側を観察する','左手首を返すと模型も回ります。左手を開くと台に戻ります']
@@ -115,6 +115,7 @@ function endCarry(a,t){
 }
 function resetPractice(a){
  if(!a.roam||a.carry)a.touch=0;
+ if(a.roam&&a.lesson.from)resumeRoaming(a);
  a.lesson=lessonState(a.lesson.rounds);a.carry=null;a.x=0;a.action='1 / 5　'+lessons[0][0];
 }
 function carryFrame(a,t,dt,pose,viewer){
@@ -185,43 +186,100 @@ const gripDuration=180;
 function cancelGrip(q){
  q.gripSince=null;q.fold=0;
 }
-// During a hold the lesson runs entirely in the animal's frozen local
-// frame. Rotate points AND palm axes so the final pose remains hand-relative.
+// A right-hand hold has its own horizontal frame. Keep the acquired
+// point under the pinch as the body swings, pitches and translates.
+function startDrag(a,p,t){
+ const q=a.lesson,r=a.roam;
+ const path=tailPath({...a,headings:a.headings?.slice()},t);
+ let ring=3;
+ for(let k=4;k<=Math.round(tailSteps*.32);k++){
+  if(Math.hypot(...sub(path[k],q.from))<Math.hypot(...sub(path[ring],q.from)))ring=k;
+ }
+ r.tailPin={path,ring,weight:1};
+ q.drag={start:p.slice(),p:p.slice(),origin:r.angle,goal:r.angle,ring,
+  moved:false,settled:false,high:false,limited:false};
+}
+// First pitch about the forefeet, then let the whole body clear the mesh.
+// The carry renderer supplies the same rigid transform to the mesh and tail.
+function setTailLift(r,rise,point,ring){
+ if(rise<.45){r.liftPose=null;return}
+ const [x,y]=point,s=Math.min(.48,rise/(Math.max(x,42)+38)),c=Math.sqrt(1-s*s);
+ const h=rise-x*s+y*(1-c);
+ r.liftPose={matrix:[c,s,0,-s,c,0,0,0,1],pivot:[0,0,0],shift:[0,h,0],
+  rise,point,ring,posture:0};
+}
+function steerTail(a,p,dt){
+ const q=a.lesson,r=a.roam,d=q.drag;
+ const raw=sub(p,d.start),travel=Math.hypot(raw[0],raw[2]);
+ // Ignore small optical jitter and keep the heading when the hand stops.
+ if(!d.moved&&travel<2&&raw[1]<9)return;
+ const gain=1-Math.exp(-dt/26);
+ const jump=sub(p,d.p);
+ d.p=add(d.p,mul(jump,Math.min(gain,dt*.95/(Math.hypot(...jump)||1))));
+ const delta=sub(d.p,d.start),span=Math.hypot(delta[0],delta[2]);
+ const wrap=x=>Math.atan2(sin(x),cos(x));
+ if(span>12){
+  const dir=Math.atan2(-delta[2],delta[0]);
+  const u=clamp((span-12)/44,0,1);
+  // Unwrap the pull direction before interpolating a near-180-degree turn.
+  let change=wrap(dir-d.origin);
+  if(d.turn!=null)change=d.turn+wrap(change-d.turn);
+  d.turn=change;
+  d.goal=d.origin+change*u*u*(3-2*u);
+ }
+ const error=wrap(d.goal-r.angle);
+ r.angle+=clamp(error*(1-Math.exp(-dt/65)),-dt*.007,dt*.007);
+ const rise=clamp(delta[1]-8,0,72);
+ setTailLift(r,rise,q.from,d.ring);
+ const local=r.liftPose?carryVector(r.liftPose.matrix,q.from):q.from;
+ const [x,z]=rotateXZ(local[0],local[2],r.angle);
+ const tx=d.p[0]-x,tz=d.p[2]-z;
+ r.x=clamp(tx,-155,155);r.z=clamp(tz,-155,155);
+ d.limited=Math.hypot(r.x-tx,r.z-tz)>6||delta[1]>87;
+ d.moved=true;
+ d.high=!!r.liftPose||raw[1]>12;
+ d.pulled=travel>=7||d.pulled;
+ d.settled=!d.high&&!d.limited&&Math.abs(error)<.10&&Math.hypot(jump[0],jump[2])<14;
+}
 function practiceFrame(a,t,hands,pose,viewer){
  const r=a.roam;
  if(!r)return localPracticeFrame(a,t,hands,pose,viewer);
- const last=r.time,q=a.lesson;
+ const dt=clamp(t-(r.time??t),0,50),q=a.lesson;
+ const right=hands.find(h=>h.id==='right');
+ if(r.tailPin&&(!q.from||a.carry)){
+  r.tailPin.weight-=dt/200;
+  if(r.tailPin.weight<=0)r.tailPin=null;
+ }
+ if(!q.from&&r.liftPose){
+  const l=r.liftPose;
+  setTailLift(r,Math.max(0,l.rise-dt*.27),l.point,l.ring);
+ }
  advanceRoaming(a,t);
+ if(q.drag&&!a.carry&&right&&right.gap<=35)steerTail(a,right.p,dt);
  const vector=([x,y,z])=>{
   const [u,v]=rotateXZ(x,z,-r.angle);
   return [u,y,v];
  };
  const point=p=>vector([p[0]-r.x,p[1],p[2]-r.z]);
- const right=hands.find(h=>h.id==='right');
  const localHands=right?[{...right,p:point(right.p)}]:[];
  const left=pose&&{...pose,center:point(pose.center),
   basis:[0,3,6].flatMap(i=>vector(pose.basis.slice(i,i+3)))};
- if(!q.from){
-  // Relax the final few millimetres of pull instead of snapping to the route.
-  r.pull*=Math.exp(-clamp(t-(last??t),0,50)/45);
-  q.shift=r.pull/.35;
+ a.x=0;a.z=0;a.angle=r.angle;
+ if(!q.from&&r.liftPose){
+  q.ready=false;a.action='網に戻ります';q.help='右手を開いてください';
+ }else{
+  localPracticeFrame(a,t,localHands,left,viewer&&point(viewer));
+  if(a.lesson===q&&q.from&&!q.drag){r.velocity=0;startDrag(a,right.p,t)}
  }
- a.x=r.pull;a.z=0;a.angle=r.angle;
- const acquired=!!q.from;
- localPracticeFrame(a,t,localHands,left,viewer&&point(viewer));
- if(a.lesson===q)r.pull=a.x;
- else if(!a.carry&&q.step>=3)r.pull=0;
- if(!acquired&&q.from)r.velocity=0;
- const [x,z]=rotateXZ(r.pull,0,r.angle);
- a.x=r.x+x;a.z=r.z+z;
+ a.x=r.x;a.z=r.z;
 }
-function previewRoam(a,t,pressed){
- // Exercise the actual capture and release tests with a synthetic pinch.
+function previewRoam(a,t,pressed,delta=[0,0,0]){
+ // The synthetic hand also stays in placement coordinates while turning.
  const r=a.roam,q=a.lesson;
- const local=q.from||[57+r.pull,9,0];
- const [x,z]=rotateXZ(local[0],local[2],r.angle);
+ const [x,z]=rotateXZ(57,0,r.angle);
+ const p=q.drag?add(q.drag.start,delta):[r.x+x,9,r.z+z];
  const closing=pressed&&(q.ready||q.from);
- practiceFrame(a,t,[{id:'right',gap:closing?14:46,p:[r.x+x,local[1],r.z+z]}],null,null);
+ practiceFrame(a,t,[{id:'right',gap:closing?14:46,p}],null,null);
 }
 function atMovingTail(a,t,p){
  const x=p[0]-a.x,y=p[1],z=p[2];
@@ -260,17 +318,30 @@ function localPracticeFrame(a,t,hands,pose,viewer){
   q.from=tail.p.slice();move(1);cue();return;
  }
  if(tail.gap>35){resetPractice(a);return}
- const [dx,dy,dz]=sub(tail.p,q.from);
- if(Math.abs(dy)>29||Math.abs(dz)>34||dx>50||dx< -22){
-  q.help='右手を最初につまんだ位置の近くへ戻します';cancelGrip(q);return;
+ if(q.drag){
+  const d=q.drag;
+  if(!d.pulled||!d.settled){
+   cancelGrip(q);move(1);cue();
+   if(d.limited)q.help='配置した場所の近くに右手を戻してください';
+   else if(d.high)q.help='移動中です。右手を網の高さまで下ろしてください';
+   else if(d.pulled)q.help='位置が決まったら、右手をそのまま止めます';
+   return;
+  }
+  if(q.step===1){move(2);cue();return}
+ }else{
+  // Non-roaming reference poses use the original short straight pull.
+  const [dx,dy,dz]=sub(tail.p,q.from);
+  if(Math.abs(dy)>29||Math.abs(dz)>34||dx>50||dx< -22){
+   q.help='右手を最初につまんだ位置の近くへ戻します';cancelGrip(q);return;
+  }
+  q.shift=clamp(dx,0,20);a.x=q.shift*.35;
+  if(q.step===1){
+   q.help=lessons[1][1];
+   if(dx>=7&&Math.abs(dy)<18&&Math.abs(dz)<20)move(2);
+   cue();return;
+  }
+  if(dx<3){q.fold=0;move(1);cue();return}
  }
- q.shift=clamp(dx,0,20);a.x=q.shift*.35;
- if(q.step===1){
-  q.help=lessons[1][1];
-  if(dx>=7&&Math.abs(dy)<18&&Math.abs(dz)<20)move(2);
-  cue();return;
- }
- if(dx<3){q.fold=0;move(1);cue();return}
  if(!pose){cancelGrip(q);q.help='左手の甲と指を視野に入れてください';return}
  const [x,y,z]=pose.center;
  const near=Math.abs(x-a.x+12)<25&&Math.abs(y-35)<25&&Math.abs(z)<23;
