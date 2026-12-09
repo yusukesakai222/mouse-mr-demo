@@ -33,11 +33,25 @@ function blendRotation(a,b,u){
  const weight=dot(a,b)<0?-u:u;
  return unit(add(mul(a,1-u),mul(b,weight)));
 }
-// Desktop preview only. Turn about the long axis with the nose above the hips.
-// In the headset the pose is always relative to the tracked left wrist.
-function previewBasis(degrees){
- const d=degrees*Math.PI/180,a=.078,c=Math.cos(a),s=Math.sin(a);
- return [-s,-c,0, c*Math.sin(d),-s*Math.sin(d),Math.cos(d), -c*Math.cos(d),s*Math.cos(d),Math.sin(d)];
+// From the belly side, the reference grip leaned about 18 degrees to the right.
+// Rotate at the existing grip pivot around local -Y, never around the camera.
+// Postmultiplication leaves the belly normal (the middle column) unchanged.
+const defaultGripTilt=18;
+function withGripTilt(wrist,degrees){
+ if(!degrees)return wrist;
+ const angle=degrees*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+ const m=wrist.slice();
+ for(let i=0;i<3;i++){
+  m[i]=c*wrist[i]+s*wrist[6+i];
+  m[6+i]=c*wrist[6+i]-s*wrist[i];
+ }
+ return m;
+}
+function previewBasis(degrees,tilt=defaultGripTilt){
+ const d=degrees*Math.PI/180;
+ const upright=[0,-1,0, Math.sin(d),0,Math.cos(d), -Math.cos(d),0,Math.sin(d)];
+ // Simulate the observed grip for the preview. XR uses the real wrist instead.
+ return withGripTilt(upright,tilt-defaultGripTilt);
 }
 function carryState(){
  return {posture:0,matrix:restBasis.slice(),rotation:[0,0,0,1],pivot:[-12,35,0],shift:[0,0,0],returning:null};
@@ -85,11 +99,14 @@ function carryFrame(a,t,dt,pose,viewer){
  if(q.opened>145){endCarry(a,t);return}
  if(pose.open)return;
  c.posture+=(1-c.posture)*(1-Math.exp(-dt/85));
- const target=relativeBasis(pose.basis,c.startBasis);
+ const travel=sub(pose.center,c.startCenter);
+ // Ease in above the tabletop. The hand continues to control all three axes.
+ const rise=clamp((travel[1]-5)/30,0,1);
+ const tilt=(a.gripTilt??defaultGripTilt)*rise*rise*(3-2*rise);
+ const target=withGripTilt(relativeBasis(pose.basis,c.startBasis),tilt);
  const gain=1-Math.exp(-dt/35);
  c.rotation=blendRotation(c.rotation,toRotation(target),gain);
  c.matrix=fromRotation(c.rotation);
- const travel=sub(pose.center,c.startCenter);
  c.shift=add(c.shift,mul(sub(travel,c.shift),gain));
  floorLimit(c);
  if(q.step===3&&travel[1]>22)q.step=4;
