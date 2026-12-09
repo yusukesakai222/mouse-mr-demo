@@ -2,13 +2,13 @@
 const lessons=[
  ['右手で尾をつまむ','右手の指を開いてから、尾のオレンジ色の部分をつまみます'],
  ['右手を手前へ','そのまま網に沿って少し手前へ動かします'],
- ['左手で背中をつかむ','左の親指を伸ばし、曲げた人差し指の横で色の部分を挟みます'],
+ ['左手で背中をつかむ','左の人差し指を第2関節から内側に曲げ、親指をその横に添えます'],
  ['左手で持ち上げる','右手を離しても大丈夫です。左手の形を保って持ち上げます'],
  ['お腹側を観察する','左手首を返すと模型も回ります。左手を開くと台に戻ります']
 ];
 const restBasis=[1,0,0,0,1,0,0,0,1];
 function lessonState(rounds=0){
- return {step:0,ready:false,from:null,shift:0,fold:0,stable:0,rounds,help:lessons[0][1],
+ return {step:0,ready:false,from:null,shift:0,fold:0,gripSince:null,rounds,help:lessons[0][1],
   lost:null,time:null,opened:0,observed:false,viewTime:0,doneAt:null};
 }
 function carryVector(m,p){
@@ -156,16 +156,21 @@ function carryFrame(a,t,dt,pose,viewer){
  a.action=q.observed?'お腹側を確認　'+q.rounds+' 回':(q.step+1)+' / 5　'+lessons[q.step][0];
  q.help=q.observed?'そのまま観察できます。左手を開くと戻ります':lessons[q.step][1];
 }
+const gripDuration=180;
+function cancelGrip(q){
+ q.gripSince=null;q.fold=0;
+}
 function practiceFrame(a,t,hands,pose,viewer){
  const q=a.lesson;
- const dt=q.time===null?0:clamp(t-q.time,0,65);q.time=t;
+ const interval=q.time===null?0:t-q.time,dt=clamp(interval,0,65);q.time=t;
  if(a.carry){carryFrame(a,t,dt,pose,viewer);return}
- const move=step=>{q.step=step;q.help=lessons[step][1];q.stable=0};
+ if(interval>80||interval<0)cancelGrip(q);
+ const move=step=>{q.step=step;q.help=lessons[step][1];q.gripSince=null};
  const cue=()=>{a.action=(q.step+1)+' / 5　'+lessons[q.step][0]};
  cue();
  const tail=hands.find(h=>h.id==='right');
  if(!tail){
-  q.ready=false;q.stable=0;q.lost??=t;
+  q.ready=false;cancelGrip(q);q.lost??=t;
   q.help='右手を視野に入れ、指を開いてください';
   if(t-q.lost>720&&q.from)resetPractice(a);
   return;
@@ -182,7 +187,7 @@ function practiceFrame(a,t,hands,pose,viewer){
  if(tail.gap>35){resetPractice(a);return}
  const [dx,dy,dz]=sub(tail.p,q.from);
  if(Math.abs(dy)>29||Math.abs(dz)>34||dx>50||dx< -22){
-  q.help='右手を最初につまんだ位置の近くへ戻します';q.stable=0;return;
+  q.help='右手を最初につまんだ位置の近くへ戻します';cancelGrip(q);return;
  }
  q.shift=clamp(dx,0,20);a.x=q.shift*.35;
  if(q.step===1){
@@ -191,16 +196,16 @@ function practiceFrame(a,t,hands,pose,viewer){
   cue();return;
  }
  if(dx<3){q.fold=0;move(1);cue();return}
- if(!pose){q.stable=0;q.help='左手の甲と指を視野に入れてください';return}
+ if(!pose){cancelGrip(q);q.help='左手の甲と指を視野に入れてください';return}
  const [x,y,z]=pose.center;
  const near=Math.abs(x-a.x+12)<25&&Math.abs(y-35)<25&&Math.abs(z)<23;
  q.help=!near?'左の親指と人差し指をオレンジ色の背中へ':pose.hint;
- if(!near||!pose.grip){q.stable=0;q.fold=0;return}
+ if(!near||!pose.grip){cancelGrip(q);return}
  // Average thumb direction only over an uninterrupted successful grip.
- if(!q.stable)q.thumbSum=[0,0];
+ if(q.gripSince===null){q.gripSince=t;q.thumbSum=[0,0]}
  if(pose.thumbUV)q.thumbSum=add(q.thumbSum,mul(pose.thumbUV,dt));
- q.stable+=dt;q.fold=clamp(q.stable/95,0,1);
- if(q.stable<95)return;
+ q.fold=clamp((t-q.gripSince)/gripDuration,0,1);
+ if(q.fold<1)return;
  a.carry=carryState();
  a.carry.thumbUV=Math.hypot(...q.thumbSum)>1?unit(q.thumbSum):null;
  a.carry.startBasis=pose.basis.slice();a.carry.startCenter=pose.center.slice();

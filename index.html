@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>両手で持ち上げて観察 ｜ MR実習室 v11</title>
+<title>両手で持ち上げて観察 ｜ MR実習室 v12</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#183e37;font:16px/1.7 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:0 5% 40px}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:22px 0;border-bottom:1px solid #ccd8d2}a{color:#22685a;text-underline-offset:4px}h1{margin:24px 0 14px;font-size:clamp(25px,4vw,38px);letter-spacing:.025em}button,select{font:inherit;color:inherit;border:1px solid #c4d2cc;border-radius:9px;background:white;padding:8px 14px;cursor:pointer}button:hover{background:#e6efeb}#start{background:#126451;color:white;border:0;padding:12px 28px;font-weight:bold}#start:disabled{opacity:.55}figure{margin:0;position:relative;background:radial-gradient(ellipse at 50% 30%,#eff3ef,#a6bdbb);border-radius:18px;overflow:hidden}#screen{width:100%;height:clamp(270px,45vw,455px);display:block;cursor:grab;touch-action:none}#screen:active{cursor:grabbing}figcaption{position:absolute;left:18px;bottom:12px;color:#294c49;font-size:13px;pointer-events:none}.row{margin:12px 0}.tools{display:flex;gap:6px;flex-wrap:wrap}section{border-top:1px solid #ccd8d2;margin-top:24px;padding-top:14px}h2{font-size:20px;margin:0}p{margin:8px 0}#note,footer{font-size:14px;color:#526960}footer{margin-top:24px}#pad{position:fixed;width:1px;height:1px;pointer-events:none}input{accent-color:#126451;vertical-align:middle}label{white-space:nowrap}@media(max-width:550px){button,select{font-size:14px;padding:8px 10px}nav{font-size:14px}}
 [hidden]{display:none!important}.tabs{display:flex;gap:4px;background:#dfe9e4;padding:4px;border-radius:12px;width:fit-content;margin:20px 0}.tabs button{background:transparent;border:0;font-weight:600}.tabs [aria-pressed=true]{background:#165b4c;color:white}.stages{display:flex;flex-wrap:wrap;gap:6px}.stages button{font-size:14px;flex:1;white-space:nowrap;padding:9px}.stages button[aria-pressed=true]{border-color:#167562;color:#11564a;background:#d9eee4;font-weight:bold}#stepHelp{min-height:1.8em;color:#30574e;font-size:15px}#practiceNote{background:#e6eee7;padding:14px 18px;border-radius:12px}#practiceNote p{margin:3px 0}#status{background:#f5fbf3dd;padding:3px 9px;border-radius:7px;max-width:90%}
 #rollTools{padding:6px 12px;background:#e3eee6;border-radius:12px}#roll{width:clamp(110px,25vw,295px)}#turnOver{color:white;background:#166554;border-color:#166554}#practiceNote p{margin-top:8px}.stages button{font-weight:550}#name{margin:12px 0;font-size:clamp(22px,3.3vw,33px)}#stepHelp{font-size:16px;margin:12px 0}.tabs{margin-bottom:10px}#status{font-size:14px} @media(max-width:640px){.stages button{font-size:13px;padding:6px 7px}.stages{gap:4px}.tabs{margin-top:14px}nav{padding:14px 0}#rollTools{justify-content:center}#practiceNote{font-size:15px}}
 </style>
 <main>
-<nav><strong>MR実習室　<span style="color:#12765c">V11</span></strong><a href="cotton.html">乾綿を移す →</a></nav>
+<nav><strong>MR実習室　<span style="color:#12765c">V12</span></strong><a href="cotton.html">乾綿を移す →</a></nav>
 <div class="tabs"><button id="guided" aria-pressed="true">保定実習</button><button id="free" aria-pressed="false">自由観察</button></div>
 <h1 id="name">保定実習　持ち上げて観察</h1>
 <div id="lessonPanel">
@@ -17,11 +17,15 @@
 <div class="tools"><button id="touch">手への反応を見る</button><button id="lift">持ち上げてみる</button><button id="both">両手で受ける</button></div></div>
 <figure><span id="status" style="position:absolute;top:14px;left:18px;color:#214b41;font-weight:600;font-size:14px;pointer-events:none"></span><canvas id="screen" aria-label="ICRをイメージした白いマウスの立体模型"></canvas><figcaption id="hint">ドラッグで視点移動</figcaption></figure>
 <div class="row" id="rollTools" hidden><button id="turnOver">手首を返す見本</button><label>背中側 <input type="range" min="0" max="180" value="0" id="roll" aria-label="模型の回転角度"> お腹側</label></div>
-<div class="row" id="gripTools"><label>保定時の傾き <select id="gripTilt">
+<div id="gripTools">
+<div class="row"><label>左手の判定 <select id="gripCheck">
+<option value="full" selected>手全体（標準）</option><option value="pair">親指と人差し指のみ</option>
+</select></label><span style="font-size:14px;color:#526960">どちらも、人差し指を第2関節から手のひら側へ曲げると反応します。</span></div>
+<div class="row"><label>保定時の傾き <select id="gripTilt">
 <option value="thumb" selected>親指に合わせる（標準）</option>
 <option value="thumbLeft">親指より左へ10°</option><option value="thumbRight">親指より右へ10°</option>
 <optgroup label="以前の設定"><option value="0">補正なし（V9）</option><option value="10">固定・左へ10°</option><option value="18">固定・左へ18°（V10）</option><option value="25">固定・左へ25°</option></optgroup>
-</select></label><span style="font-size:14px;color:#526960">模型の頭は親指の先へ、腰は手首側へ。左右はお腹側から見た向きです。</span></div>
+</select></label><span style="font-size:14px;color:#526960">模型の頭は親指の先へ、腰は手首側へ。左右はお腹側から見た向きです。</span></div></div>
 <div class="row"><div class="tools"><button id="side">横から</button><button id="top">真上から</button><button id="front">顔を拡大</button><button id="reset">全体</button></div>
 <label>拡大 <input type="range" min="80" max="220" value="100" id="zoom"></label></div>
 <section><div class="row"><h2>Quest 3 で実物の網蓋に重ねる</h2><button id="start">MRを開始</button></div>
@@ -32,19 +36,19 @@
 <span style="font-size:14px;color:#526960">手の周りに隙間が出たら「細め」、指が隠れたら「太め」</span></div>
 <div id="practiceNote"><b>Quest 3 での練習</b>
 <p>空の網蓋か机の上で、緑の輪を合わせて1秒つまみます。マウスの頭は奥、尾は手前に配置されます。</p>
-<p><b>右手</b>　尾の目印をつまんで少し手前へ。<b>左手</b>　親指を伸ばし、曲げた人差し指の横で背中の目印を挟みます。残りの指は丸めます。</p>
+<p><b>右手</b>　尾の目印をつまんで少し手前へ。<b>左手</b>　人差し指を第2関節から内側に曲げ、親指の腹をその横に添えます。標準では残りの指も丸め、背中の目印で約0.2秒その形を保ちます。</p>
 <p>「左手で持ち上げる」と出たら右手を離せます。そのまま左手を持ち上げて手首を返すと、お腹側を観察できます。左手を開くと模型が台に戻ります。</p>
 <p>手の形と動きを確認するための試作です。力加減や実際の保定技術は評価しません。</p></div>
 <div id="freeHelp" hidden><p>空の網蓋か机の上で指を開き、親指と人差し指で緑の輪を合わせます。その場で1秒つまむとマウスが現れます。いったん手を離し、左右どちらかの人差し指を頭や背中に近づけると、マウスが立ち止まります。</p><p><b>持ち上げる</b>　背中の上で親指と人差し指を開いてからつまみ、そのまま手を上げます。片手のまま指を開くと元の場所に戻ります。左右どちらの手でも操作できます。</p><p><b>両手で受ける</b>　もう片方の手のひらを上に向けて足の下へ。「両手で支えています」と出たら、つまんだ指を開きます。手のひらを台の近くまで下げるか、横に傾けると元の場所に戻ります。</p></div><p><b>置き直す</b>　位置合わせに使った手をマウスから横に15 cm以上離し、指を開いてから1秒つまみます。</p>
 <p id="note" role="status"></p></section>
 <footer>手の輪郭は関節の位置から推定します。手が見えにくい角度では、境界がずれることがあります。ICRを想定した試作模型です。動きと接触反応は演出です。探索には約40cm四方の平面を用意してください。頭胴長は仮の設定値です。網蓋は画面見本のみで表示します。</footer>
 </main>
-<script src="pose.js?v=11"></script>
-<script src="held-tail.js?v=11"></script>
-<script src="limbs.js?v=11"></script>
-<script src="practice.js?v=11"></script>
-<script src="motion.js?v=11"></script>
-<script src="hands.js?v=11"></script>
+<script src="pose.js?v=12"></script>
+<script src="held-tail.js?v=12"></script>
+<script src="limbs.js?v=12"></script>
+<script src="practice.js?v=12"></script>
+<script src="motion.js?v=12"></script>
+<script src="hands.js?v=12"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -609,7 +613,7 @@ async function start(){
  button.disabled=true;
  let session,pad,animal=newAnimal();
  try{
-  const gripTilt=selectedTilt();
+  const gripTilt=selectedTilt(),pairOnly=$('gripCheck').value==='pair';
   const training=guided,side=$('hand').value,scale=Number($('size').value)/95*.001,offset=Number($('offset').value)/1000;
   session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local','hand-tracking']});
   inMR=true;
@@ -627,11 +631,11 @@ async function start(){
   let anchor=null,held=null,armed=false,yaw=0,point=null,placedAt=0;
   function disarm(){held=null;armed=false;point=null}
   space.addEventListener('reset',()=>{anchor=null;disarm()});
-  session.addEventListener('visibilitychange',()=>{disarm();releaseGrip(animal.grip,animal.time||0);if(animal.carry)resetPractice(animal)});
+  session.addEventListener('visibilitychange',()=>{disarm();releaseGrip(animal.grip,animal.time||0);if(animal.carry)resetPractice(animal);else if(animal.lesson)cancelGrip(animal.lesson)});
   function frame(t,f){
    session.requestAnimationFrame(frame);
    const pose=f.getViewerPose(space);
-   if(!pose){disarm();releaseGrip(animal.grip,t);if(animal.carry)endCarry(animal,t);return}
+   if(!pose){disarm();if(animal.lesson&&!animal.carry)cancelGrip(animal.lesson);releaseGrip(animal.grip,t);if(animal.carry)endCarry(animal,t);return}
    const hand=Array.from(session.inputSources).find(i=>i.handedness===side&&i.hand)?.hand;
    function tip(name){const j=hand?.get(name+'-tip');return j?f.getJointPose(j,space)?.transform.position:null}
    const a=tip('index-finger'),b=tip('thumb');
@@ -668,7 +672,7 @@ async function start(){
      if(!input.hand)continue;
      const sample=readHand(f,space,input.hand,width||1);
      if(mask)hands.push(sample);
-     if(training&&input.handedness==='left')left=leftPose(sample,anchor,yaw,scale);
+     if(training&&input.handedness==='left')left=leftPose(sample,anchor,yaw,scale,pairOnly);
      const palm=palmSample(sample,input.handedness,anchor,yaw,scale);
      if(palm)palms.push(palm);
      const tip=sample.digits[1][4];
