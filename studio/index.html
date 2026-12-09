@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#192832">
+<title>白いマウス｜Mouse Studio 02</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#16242e;color:#f3f6f5;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;gap:8px;white-space:nowrap;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:2px solid #b8f4e2}button:hover,a:hover{background:#ffffff18}button:active{transform:scale(.97)}[hidden]{display:none!important}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+main{position:relative;isolation:isolate;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 47% 48%,#627782 0%,#485d69 31%,#344955 56%,#192b37 84%,#13222e 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:0}canvas:active{cursor:grabbing}
+header,footer,.bar,.rail,.tools,nav,.sign,.logo{display:flex;align-items:center}
+header,footer{position:absolute;left:4%;right:4%;justify-content:space-between;pointer-events:none}
+header{top:max(24px,env(safe-area-inset-top));gap:15px}header a,header button,footer a{pointer-events:auto}
+.logo{gap:13px}.logo svg{width:44px;height:32px;stroke-width:1.25;color:#bfede2}
+.brand{font:600 15px/1.2 system-ui,sans-serif;letter-spacing:.17em}.brand small{font-weight:400;color:#b1cecf}
+.tools{gap:8px}.tools a,.tools button{height:40px;padding:0 16px;border:1px solid #d6f1f333;border-radius:40px;font-size:13px}.tools svg{width:16px}#mr{background:#c5f5e8;color:#132d32}
+.title{position:absolute;top:16%;left:4.2%;pointer-events:none}.title span,footer{font:500 11px/1.45 ui-monospace,monospace;color:#d0e5e8;letter-spacing:.14em}.title span{display:flex;align-items:center;gap:10px}.title span:before{display:inline-block;content:"";width:26px;height:1px;background:#bbebe0}
+h1{font-size:clamp(26px,2.8vw,46px);font-weight:530;margin:8px 0 4px;letter-spacing:.04em;line-height:1.3}.title em{font:italic 17px/1.5 Georgia,serif;letter-spacing:.05em;color:#c4d4d9}
+.rail{position:absolute;right:4%;top:50%;transform:translateY(-50%);flex-direction:column;gap:10px}
+.rail button,.bar{box-shadow:0 6px 22px #0d1b2320;background:#12232cd1;border:1px solid #ffffff2c;backdrop-filter:blur(16px)}
+.rail button{width:44px;height:44px;border-radius:100%}.rail button:hover{background:#344958}
+.panel{position:absolute;bottom:max(6.6%,38px);left:50%;transform:translateX(-50%);text-align:center;width:max-content}
+.bar{border-radius:60px;gap:5px;padding:6px}nav{gap:2px;border-right:1px solid #ffffff2b;padding-right:7px}.bar button{height:43px;padding:0 22px;font-weight:550;border-radius:40px;letter-spacing:.04em}.bar button[aria-pressed=true]{background:#d6f7ec;color:#173231}.bar>button{width:43px;padding:0}.bar>button[aria-pressed=true]{background:#315651;color:#c1ffee}
+#tip{margin:0 0 15px;color:#deebee;font-size:12px;letter-spacing:.045em;text-shadow:0 1px 5px #0c263c99}
+footer{bottom:max(18px,env(safe-area-inset-bottom));font-size:10px;color:#b0c3ca}footer a{font:12px system-ui;letter-spacing:0;gap:4px;padding:6px;border-radius:8px}footer svg{width:14px;height:14px}
+#loading{position:absolute;top:48%;width:100%;text-align:center;pointer-events:none}#notice{position:absolute;left:50%;top:9%;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#122632cc;width:max-content;max-width:95%;font-size:13px}
+@media(max-width:760px){
+.logo svg{width:33px}.logo{gap:7px}.brand{font-size:12px;letter-spacing:.12em}.tools a,.tools button{height:35px;font-size:12px;gap:6px;padding:0 11px}header{top:max(16px,env(safe-area-inset-top))}.title{top:13%;left:6%}.title span{font-size:10px}.title em{font-size:15px}h1{margin:6px 0 0}.rail{flex-direction:row;top:auto;bottom:calc(12% + 80px);right:50%;transform:translateX(50%);gap:8px}.rail button{height:38px;width:38px}.bar{padding:4px;gap:3px}.bar button{font-size:13px;padding:0 12px;height:40px}.bar>button{width:38px;padding:0}nav{padding-right:4px}.panel{bottom:max(8%,48px)}#tip{font-size:11px;margin:0 0 12px}
+footer{font-size:9px;bottom:max(8px,env(safe-area-inset-bottom));letter-spacing:.05em}
+}
+@media(max-width:365px){.bar button{padding:0 9px}.bar>button{width:34px}.brand small{display:none}.tools a,.tools button{padding:0 8px}}
+@media(max-height:560px){header{top:9px}.title{top:21%;left:3%}.title span,.title em,footer,#tip{display:none}.title h1{font-size:19px}.rail{top:50%;bottom:auto;right:3%;transform:translateY(-50%);flex-direction:column;gap:6px}.rail button{width:32px;height:32px}.panel{bottom:8px}.bar{padding:4px}.bar button{height:33px;font-size:12px}}
+body:not([data-detail="0"]) .title{display:none}
+body:not([data-detail="0"]) main:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b1c28a1,transparent 16%,transparent 74%,#0c202eb8);z-index:1}
+header,footer,.rail,.panel{z-index:2}#notice{z-index:3}
+</style>
+<main>
+<canvas id="view" aria-label="回転・拡大できる白いマウスの3Dモデル"></canvas>
+<header><div class="logo"><svg viewBox="0 0 48 32"><path d="M2 22Q2 19 9 15Q6 6 13 6Q18 6 18 12C25 10 29 8 34 13C40 20 37 26 30 26H12Q3 26 2 22ZM37 20C48 21 48 6 39 5"/><circle cx="10" cy="19" r="1" fill="currentColor"/></svg><div class="brand">MOUSE <small>STUDIO</small></div></div>
+<div class="tools"><button id="mr" hidden>MRで見る</button><a href="../atlas/#organs">立体図譜<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5H19V18"/></svg></a></div></header>
+<div class="title"><span>02　/　ALBINO</span><h1>白いマウス</h1><em>Mus musculus</em></div>
+<div class="rail">
+<button id="plus" title="拡大" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="minus" title="縮小" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="reset" title="視点を戻す" aria-label="視点を戻す"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M5 10a8 8 0 1 1 1.2 7.4"/></svg></button></div>
+<div class="panel"><p id="tip">ドラッグで回転　·　ピンチで拡大　·　2本指で移動</p>
+<div class="bar"><nav aria-label="観察部位">
+<button aria-pressed="true">全身</button><button>顔</button><button>足先</button><button>しっぽ</button>
+</nav>
+<button id="spin" aria-label="自動回転" title="自動回転" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 7C-.5 9 0 16 12 16S25 9 18 7M10 12l4 4-4 4M12 3v5"/></svg></button>
+<button id="pause" aria-label="動きを止める" title="動きを止める" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
+</div></div>
+<footer><span>3D MODEL　/　試作 02</span><a href="../atlas/">初代モデルを見る <svg viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a></footer>
+<div id="loading">毛並みを描画しています…</div><div hidden id="notice"></div>
+</main>
+<script type="module">import('./viewer.mjs').catch(e=>{document.querySelector('#loading').textContent='表示できません。WebGL 2 対応のブラウザでお試しください。';console.error(e)})</script>
+</html>
