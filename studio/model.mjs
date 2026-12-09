@@ -1,8 +1,8 @@
 import * as T from '../atlas/three.mjs'
-import {makeFur} from './fur.mjs'
+import {makeFur} from './fur.mjs?v=021'
 import {makeFace} from './face.mjs'
 import {makeEars} from './ears.mjs'
-import {makeTail} from './tail.mjs'
+import {makeTail} from './tail.mjs?v=021'
 export function mouse(quality=1){
  const animal=new T.Group(),fur=makeFur(animal,quality)
  const head=new T.Group(),pivot=new T.Group()

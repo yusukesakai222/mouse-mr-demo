@@ -13,7 +13,7 @@ function spline(points,t){
  return b.map((v,j)=>v+.5*s*(c[j]-a[j]+s*(2*a[j]-5*v+4*c[j]-d[j]+s*(3*(v-c[j])+d[j]-a[j]))));
 }
 const fur=[1,.974,.927],pink=[1,.705,.65],skin=[.986,.746,.692];
-const vertices=[],indices=[],parts=[];
+const vertices=[],indices=[],parts=[],keratin=[];
 let part=0; // body, ears, whiskers, eyes, legs, tail, wire lid
 function mesh(n,m,point,color,flip=1,holes=null){
  const base=vertices.length/9;
@@ -22,7 +22,7 @@ function mesh(n,m,point,color,flip=1,holes=null){
   const du=sub(point(Math.min(1,u+e),v),point(Math.max(0,u-e),v));
   const dv=sub(point(u,v+e),point(u,v-e));
   const normal=mul(unit(cross(du,dv)),flip);
-  parts.push(part===5?5+.5*u:part);
+  keratin.push(0);parts.push(part===5?5+.5*u:part);
   vertices.push(...p,...normal,...(typeof color==='function'?color(u,v):color));
   if(i<n&&j<m&&(!holes||!inSocket(holes,i+.5,j+.5))){const k=base+i*(m+1)+j;indices.push(k,k+1,k+m+1,k+1,k+m+2,k+m+1)}
  }
@@ -104,7 +104,7 @@ function buildLimb(socket,held,shell,base,random){
   const [a,b]=slot(k);return base+57*a+(s>0?b:56-b);
  });
  let points=[],faces=[],rim=[],prior=null;
- const put=(p,c,w)=>points.push([...p,...c,w])-1;
+ const put=(p,c,w,nail=0)=>points.push([...p,...c,w,nail])-1;
  const join=(a,b)=>{
   for(let k=0;k<a.length;k++){const q=(k+1)%a.length;faces.push([a[k],a[q],b[q],b[k]])}
  };
@@ -198,18 +198,35 @@ function buildLimb(socket,held,shell,base,random){
   let loop=[palm[j],palm[j+1],palm[N-2-j],palm[N-1-j]];
   const a=(toes-1)*.5-j,spread=a*(hind?1.67:1.71);
   const length=(held?(hind?8.65:6.63):(hind?9.9:7.9))-.43*a*a+.13*s*a;
-  const arch=held?.15*cos(1.93*j+s):0;
-  for(const [t,y,w,h,c] of [
-   [.17,-.24,.48,.74,skin],[.39,-.29,.54,.66,rose],
-   [.60,-.43,.53,.57,pink],[.76,-.54,.56,.62,rose],
-   [.88,-.57,.52,.57,rose],[.98,-.55,.32,.36,skinLight],
-   [1.09,-.67,.095,.125,[1,.88,.796]]
+  // The pad rounds under the nail fold. Distances past the fold use
+  // millimetres so the outer digits do not have unnaturally short tips.
+  const fold=split+(-length-split)*.945
+  const clawLength=(hind?1.62:1.39)-.065*Math.abs(a)+.025*sin(3*j+s)
+  const ivory=[1,.939,.831],bed=[.96,.762,.675],rim=[.966,.661,.598]
+  for(const [t,y,w,h,c,nail=0,q=0] of [
+   [.14,-.19,.535,.748,skin],[.32,-.255,.57,.677,rose],
+   [.42,-.32,.46,.55,skin],[.54,-.36,.53,.59,pink],
+   [.67,-.49,.49,.55,rose],[.76,-.54,.59,.635,rose],
+   [.83,-.554,.585,.65,rose],[.885,-.53,.493,.582,skinLight],
+   [.92,-.485,.417,.468,rim],[.945,-.406,.341,.349,skinLight],
+   [.945,-.371,.287,.244,bed,.14,.033],
+   [.945,-.353,.269,.201,bed,.94,.081],
+   [.945,-.359,.244,.180,[1,.882,.761],1,.22],
+   [.945,-.434,.194,.146,ivory,1,.48],
+   [.945,-.618,.136,.099,ivory,1,.735],
+   [.945,-.884,.070,.062,ivory,1,.925],
+   [.945,-1.083,.022,.023,ivory,1,1]
   ]){
-   const z=a*1.08+(spread-a*1.08)*t;
-   const mid=split+(-length-split)*t;
-   const next=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([l,d])=>
-    put(foot(mid+.105*l*a,y+arch*t+h*d-.18*(d<0&&t===.76?1:0),z+l*w),d<0&&t>.55&&t<.95?pad:c,1));
-   join(loop,next);loop=next;
+   const z=a*1.08+(spread-a*1.08)*t+q*.14*a
+   const mid=q?fold-clawLength*q:split+(-length-split)*t
+   const next=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([l,d])=>{
+    const cushion=d<0&&t>.66&&t<.89
+    const lateral=w*l*(d>0&&nail>.5?.77:1)
+    const bend=mid+.11*lateral*a+(nail>.5?-.048*d*q:0)
+    const py=y+h*d-(cushion?.146:0)
+    return put(foot(bend,py,z+lateral),cushion?pad:c,1,nail)
+   })
+   join(loop,next);loop=next
   }
   faces.push(loop);
  }
@@ -218,7 +235,7 @@ function buildLimb(socket,held,shell,base,random){
  const ids=[],normals=points.map(()=>[0,0,0]);
  rim.forEach((idx,k)=>{
   const index=rimIndices[k];ids[idx]=index;
-  points[idx]=[...vertices.slice(index*9,index*9+3).map((v,i)=>i===2?s*v:v),...vertices.slice(index*9+6,index*9+9),0];
+  points[idx]=[...vertices.slice(index*9,index*9+3).map((v,i)=>i===2?s*v:v),...vertices.slice(index*9+6,index*9+9),0,0];
  });
  // Fair the broad joints at both ends of the limb, pinning the torso
  // boundary and leaving each pad and digit intact.
@@ -245,14 +262,14 @@ function buildLimb(socket,held,shell,base,random){
   const n=add(normal(a,b,c),normal(a,c,d));
   for(const idx of [a,b,c,d])normals[idx]=add(normals[idx],n);
  }
- points.forEach(([x,y,z,red,green,blue,weight],k)=>{
+ points.forEach(([x,y,z,red,green,blue,weight,nail],k)=>{
   const n=unit(normals[k]);n[2]*=s;
   if(ids[k]!=null){
    const start=ids[k]*9+3;
    const smooth=unit(add(mul(vertices.slice(start,start+3),2),n));
    for(let j=0;j<3;j++)vertices[start+j]=smooth[j];
   }else{
-   ids[k]=parts.length;parts.push(4+.75*(1-weight));
+   ids[k]=parts.length;keratin.push(nail);parts.push(4+.75*(1-weight));
    vertices.push(x,y,s*z,...n,red,green,blue);
   }
  });
@@ -263,5 +280,5 @@ function buildLimb(socket,held,shell,base,random){
  }
   }
 buildMouse(false);
-return {vertices,indices,parts};
+return {vertices,indices,parts,keratin};
 }

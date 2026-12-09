@@ -1,5 +1,5 @@
 import * as T from '../atlas/three.mjs'
-import {mouse} from './model.mjs'
+import {mouse} from './model.mjs?v=021'
 const $=s=>document.getElementById(s),view=$('view'),V=(...p)=>new T.Vector3(...p)
 const renderer=new T.WebGLRenderer({canvas:view,alpha:true,antialias:true,powerPreference:'high-performance'})
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1,.1,4000)
@@ -25,14 +25,38 @@ function floorShadow(){
  }
  blob(15,-7,84,44,.46,-.16);blob(9,0,60,27,.63)
  blob(22,0,35,23,.49);blob(-16,0,29,17,.42);blob(-34,0,26,16,.25)
- for(const s of [-1,1])for(const h of [false,true]){
-  const x=(h?26:-18)+s*2,z=s*(h?14:8)
-  blob(x-2,z,13,6,.73);blob(x-2.7,z,9,3.5,.81)
-  for(let j=0;j<(h?5:4);j++){
-   const u=(h?2:1.5)-j
-   blob(x-(h?8:6.2)+.36*u*u,z+s*1.57*u+.4,3.6,.95,.83,-s*u*.115)
+ // Bake the resting sole contours once. Use the strongest occluder at
+ // each texel so dense nail tips do not cast darker shadows than pads.
+ const paw=fur.skin.geometry.attributes.position
+ const feet=Array.from({length:4},()=>new T.Box3())
+ const contact=document.createElement('canvas'),scale=6
+ contact.width=84*scale;contact.height=50*scale
+ const stamp=contact.getContext('2d'),mask=stamp.createImageData(contact.width,contact.height)
+ for(let i=0;i<paw.count;i++){
+  const y=Math.max(0,paw.getY(i))
+  if(y>1.25)continue
+  const x=paw.getX(i),z=paw.getZ(i)
+  feet[(x>0?2:0)+(z>0?1:0)].expandByPoint(V(x,y,z))
+  const u=(x+42+.28*y)*scale-.5,v=(z+25-.18*y)*scale-.5
+  const radius=(.59+.95*y)*scale,k=1/(radius*radius),alpha=245/(1+2.6*y)
+  for(let j=Math.ceil(v-radius);j<=v+radius;j++){
+   const row=1-(j-v)*(j-v)*k
+   for(let l=Math.ceil(u-radius);l<=u+radius;l++){
+    const f=row-(l-u)*(l-u)*k
+    if(f<=0)continue
+    const p=4*(j*contact.width+l)+3
+    mask.data[p]=Math.max(mask.data[p],alpha*f*f)
+   }
   }
  }
+ for(const box of feet){
+  if(box.isEmpty())continue
+  const mid=box.getCenter(V()),extent=box.getSize(V())
+  blob(mid.x+1,mid.z,extent.x*1.05,extent.z*.93,.56)
+  blob(mid.x+1.5,mid.z,extent.x*.68,extent.z*.56,.53)
+ }
+ stamp.putImageData(mask,0,0)
+ ctx.drawImage(contact,-42,-25,84,50)
  const tail=animal.getObjectByName('Tail').geometry.attributes.position
  for(let i=0;i<=848;i+=2){
   const k=i*29,y=(tail.getY(k)+tail.getY(k+14))/2
@@ -64,14 +88,15 @@ function choose(i,snap=false){
  const presets=[
   [narrow?15:13,19,-4,narrow?-.82:-.66,narrow?.33:.23,narrow?129:181,shallow?88:82],
   [-35,22,3,-1.035,.13,50,shallow?53:46],
-  [-20,4,7,-.37,.41,37,24],
+  [-20,3,narrow?5:7,-.47,.43,33,21],
+  [23,3.15,14,-.44,.41,28,19],
   [70,3,-13,.38,.94,99,76]]
  const [x,y,z,a,b,sx,sy]=presets[i]
  target.set(x,y,z);elevation=b;angle=yaw==null?a:yaw+Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw))
  size=Math.max(sx*h/w,sy)
  if(snap){yaw=angle;pitch=elevation;span=size;focus.copy(target)}
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
- if(!snap)history.replaceState(null,'',location.pathname+location.search+['','#face','#paws','#tail'][i])
+ if(!snap)history.replaceState(null,'',location.pathname+location.search+['','#face','#paws','#hind','#tail'][i])
 }
 tabs.forEach((b,i)=>b.onclick=()=>choose(i))
 function resize(){
@@ -79,7 +104,7 @@ function resize(){
  w=view.clientWidth;h=view.clientHeight;renderer.setSize(w,h,false)
  camera.aspect=w/h;camera.updateProjectionMatrix();choose(mode,true)
 }
-const hashMode=()=>({'#face':1,'#paws':2,'#tail':3})[location.hash]||0
+const hashMode=()=>({'#face':1,'#paws':2,'#hind':3,'#tail':4})[location.hash]||0
 mode=hashMode();window.onhashchange=()=>choose(hashMode())
 resize();new ResizeObserver(resize).observe(view)
 function pose(dt){

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#192832">
-<title>白いマウス｜Mouse Studio 02</title>
+<title>白いマウス｜Mouse Studio 02.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#16242e;color:#f3f6f5;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;gap:8px;white-space:nowrap;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:2px solid #b8f4e2}button:hover,a:hover{background:#ffffff18}button:active{transform:scale(.97)}[hidden]{display:none!important}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 main{position:relative;isolation:isolate;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 47% 48%,#627782 0%,#485d69 31%,#344955 56%,#192b37 84%,#13222e 100%)}
@@ -33,25 +33,27 @@ footer{font-size:9px;bottom:max(8px,env(safe-area-inset-bottom));letter-spacing:
 body:not([data-detail="0"]) .title{display:none}
 body:not([data-detail="0"]) main:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b1c28a1,transparent 16%,transparent 74%,#0c202eb8);z-index:1}
 header,footer,.rail,.panel{z-index:2}#notice{z-index:3}
+@media(max-width:760px){.bar nav button{padding:0 clamp(5px,calc(7vw - 17px),12px)}}
+@media(max-width:365px){.bar nav button{font-size:12px}.bar>button{padding:0}}
 </style>
 <main>
 <canvas id="view" aria-label="回転・拡大できる白いマウスの3Dモデル"></canvas>
 <header><div class="logo"><svg viewBox="0 0 48 32"><path d="M2 22Q2 19 9 15Q6 6 13 6Q18 6 18 12C25 10 29 8 34 13C40 20 37 26 30 26H12Q3 26 2 22ZM37 20C48 21 48 6 39 5"/><circle cx="10" cy="19" r="1" fill="currentColor"/></svg><div class="brand">MOUSE <small>STUDIO</small></div></div>
 <div class="tools"><button id="mr" hidden>MRで見る</button><a href="../atlas/#organs">立体図譜<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5H19V18"/></svg></a></div></header>
-<div class="title"><span>02　/　ALBINO</span><h1>白いマウス</h1><em>Mus musculus</em></div>
+<div class="title"><span>02.1　/　ALBINO</span><h1>白いマウス</h1><em>Mus musculus</em></div>
 <div class="rail">
 <button id="plus" title="拡大" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <button id="minus" title="縮小" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
 <button id="reset" title="視点を戻す" aria-label="視点を戻す"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M5 10a8 8 0 1 1 1.2 7.4"/></svg></button></div>
 <div class="panel"><p id="tip">ドラッグで回転　·　ピンチで拡大　·　2本指で移動</p>
 <div class="bar"><nav aria-label="観察部位">
-<button aria-pressed="true">全身</button><button>顔</button><button>足先</button><button>しっぽ</button>
+<button aria-pressed="true">全身</button><button>顔</button><button>前足</button><button>後ろ足</button><button>しっぽ</button>
 </nav>
 <button id="spin" aria-label="自動回転" title="自動回転" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 7C-.5 9 0 16 12 16S25 9 18 7M10 12l4 4-4 4M12 3v5"/></svg></button>
 <button id="pause" aria-label="動きを止める" title="動きを止める" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
 </div></div>
-<footer><span>3D MODEL　/　試作 02</span><a href="../atlas/">初代モデルを見る <svg viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a></footer>
+<footer><span>3D MODEL　/　試作 02.1</span><a href="../atlas/">初代モデルを見る <svg viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a></footer>
 <div id="loading">毛並みを描画しています…</div><div hidden id="notice"></div>
 </main>
-<script type="module">import('./viewer.mjs').catch(e=>{document.querySelector('#loading').textContent='表示できません。WebGL 2 対応のブラウザでお試しください。';console.error(e)})</script>
+<script type="module">import('./viewer.mjs?v=021').catch(e=>{document.querySelector('#loading').textContent='表示できません。WebGL 2 対応のブラウザでお試しください。';console.error(e)})</script>
 </html>

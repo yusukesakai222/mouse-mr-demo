@@ -1,5 +1,5 @@
 import * as T from '../atlas/three.mjs'
-import {surface} from './base.mjs'
+import {surface} from './base.mjs?v=021'
 const {sin,cos,exp,abs,sqrt}=Math
 const smooth=(a,b,x)=>{const s=Math.max(0,Math.min(1,(x-a)/(b-a)));return s*s*(3-2*s)}
 const breathe=`
@@ -9,7 +9,9 @@ vec3 animateCoat(vec3 p) {
  float thorax = smoothstep(-23.,-8.,p.x)*(1.-smoothstep(9.,34.,p.x))*smoothstep(3.,18.,p.y);
  p.y+=breath*thorax*.47;
  p.z*=1.+breath*thorax*.019;
- float neck=1.-smoothstep(-24.,-12.,p.x);
+ // The forefeet overlap the muzzle along X. Keep all distal limb
+ // vertices stationary, including the coat above the wrists.
+ float neck=(1.-smoothstep(-24.,-12.,p.x))*smoothstep(7.5,12.,p.y);
  return mix(p,(headMotion*vec4(p,1.)).xyz,neck);
 }`
 function shadows(x,y,z){
@@ -22,7 +24,7 @@ function shadows(x,y,z){
 // Follicle density follows triangle area. Store one root per strand and
 // bend a tapered camera-facing ribbon on the GPU, including in stereo.
 export function makeFur(parent,quality=1){
- const {vertices:v,indices:ix,parts}=surface(),n=parts.length
+ const {vertices:v,indices:ix,parts,keratin}=surface(),n=parts.length
  const pos=new Float32Array(n*3),norm=new Float32Array(n*3),tint=new Float32Array(n*3)
  const breath={value:0},headMotion={value:new T.Matrix4()}
  let seed=178313
@@ -33,32 +35,63 @@ export function makeFur(parent,quality=1){
   const tip=smooth(-43,-46.4,x),toe=parts[i]===0?0:1-smooth(3,9,y)
   const mottled=(.97+.028*sin(x*6+z*2)*cos(y*9-z*5)+.027*rand())
   const warmth=Math.max(tip,toe)
+  let pad=0
+  const nail=keratin[i]
   if(parts[i]>=4 && y<3.4){
    const hind=x>0,side=Math.sign(z),dx=(hind?26:-18)+2*side-1-x
+   // Sculpt the sole on the continuous surface, with soft recesses
+   // between the cushions. Keep the heel in the local frame of each foot.
+   const width=abs(z)-(hind?14:8)-.07*dx
+   const palm=dx/(hind?1.44:1),across=width/(hind?1.19:1)
+   const underside=smooth(-.18,-.78,norm[i*3+1])*(1-smooth(1.1,1.48,y))
+   const lobe=(u,w,r,h)=>exp(-(((palm-u)/r)**2+((across-w)/h)**2))
+   const base=smooth(-1.84,-.72,palm)*(1-smooth(1.92,2.56,palm))
+   pad=Math.max(lobe(1.50,1.10,.69,.55),lobe(1.65,-.10,.67,.56),
+     lobe(1.31,-1.25,.75,.56),lobe(-.16,.73,.87,.69),lobe(-.25,-.78,.91,.63))*underside
+   pos[i*3+1]+=.245*base*underside-.59*pad
    const toeWeight=smooth(hind?3:2,hind?6:4.5,dx)
    const phase=(dx+.13*cos(z*4.3))*(hind?3.25:4.0)
    const fold=.5+.5*cos(phase)
    pos[i*3+1]-=smooth(3.4,1.55,y)*(.055+.235*toeWeight)
-   pos[i*3+1]+=.105*toeWeight*fold*smooth(.6,1.42,y)
-   pos[i*3+2]+=norm[3*i+2]*.056*toeWeight*fold
+   pos[i*3+1]+=.069*toeWeight*fold*smooth(.6,1.42,y)*(1-nail)
+   pos[i*3+2]+=norm[3*i+2]*.046*toeWeight*fold*(1-nail)
+  }
+  if(parts[i]>=4 && y<1.8){
+   // Flatten the contact patch and round the lower margin of the pads.
+   const py=pos[i*3+1]
+   pos[i*3+1]=.012+.5*(py-.049+sqrt((py-.049)**2+.004))
   }
   const c=[.735,.7,.644]
-  for(let j=0;j<3;j++)tint[3*i+j]=oc*mottled*(c[j]*(1-warmth)+warmth*Math.pow(v[k+6+j]*[.99,.93,.955][j],2.2))
+  for(let j=0;j<3;j++){
+   const skin=Math.pow(v[k+6+j]*([.99,.93,.955][j]+nail*[.01,.07,.045][j]),2.2)
+   tint[3*i+j]=(oc+.10*nail)*mottled*(c[j]*(1-warmth)+warmth*skin)*(1+pad*[.25,-.12,-.075][j])
+  }
  }
  const geom=new T.BufferGeometry()
  for(const [key,a] of [['position',pos],['normal',norm],['color',tint]])geom.setAttribute(key,new T.BufferAttribute(a,3))
  geom.setIndex(ix)
+ geom.setAttribute('keratin',new T.Float32BufferAttribute(keratin,1))
+ // Refit normals where the pads have settled on the floor. Preserve the
+ // original stitched normals at the dorsal seam and limb roots.
+ geom.computeVertexNormals()
+ const fitted=geom.attributes.normal
+ for(let i=0;i<n;i++){
+  if(parts[i]===0||pos[3*i+1]>4.5)fitted.setXYZ(i,v[9*i+3],v[9*i+4],v[9*i+5])
+ }
  const under=new T.MeshStandardMaterial({vertexColors:true,roughness:.91,side:T.DoubleSide})
  under.onBeforeCompile=s=>{
   s.uniforms.breath=breath;s.uniforms.headMotion=headMotion
-  s.vertexShader='varying vec3 coatPoint;\n'+breathe+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=animateCoat(position);coatPoint=position;')
-  s.fragmentShader='varying vec3 coatPoint;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  s.vertexShader='attribute float keratin; varying float nail; varying vec3 coatPoint;\n'+breathe+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=animateCoat(position);coatPoint=position;nail=keratin;')
+  s.fragmentShader='varying float nail; varying vec3 coatPoint;\n'+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
-   float paw=1.-smoothstep(2.2,5.1,coatPoint.y);
+   float paw=(1.-smoothstep(2.2,5.1,coatPoint.y))*(1.-nail);
    float groove=sin(coatPoint.x*4.1+sin(coatPoint.z*3.25)+.5*coatPoint.y);
    float pores=sin(coatPoint.x*43.+coatPoint.y*18.)*cos(coatPoint.z*37.5+coatPoint.y*32.);
-   diffuseColor.rgb*=1.-paw*(.13*pow(max(groove,0.),10.)+.036*pores);
+   diffuseColor.rgb*=1.-paw*(.082*pow(max(groove,0.),10.)+.036*pores);
    diffuseColor.rgb+=paw*vec3(.042,.028,.021)*max(-groove,0.);
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=mix(roughnessFactor,.33,smoothstep(.08,.96,nail));
   `)
  }
  const skin=new T.Mesh(geom,under)
@@ -83,7 +116,9 @@ export function makeFur(parent,quality=1){
   const coord=(arr,k)=>arr[a+k]*u+arr[b+k]*w+arr[c+k]*d
   const x=coord(pos,0),y=coord(pos,1),z=coord(pos,2),Z=abs(z),s=z>0?1:-1
   const orbit=((x+35.6)/2.52)**2+((y-23.2)/2.31)**2
-  const mask=smooth(1.0,1.68,orbit)*smooth(-45.6,-41.6,x)*smooth(2.75,7.75,y)
+  const down=coord(norm,1)
+  const vellus=y<4.2 && y>1.38 && down>.32 && j%6===0
+  const mask=smooth(1.0,1.68,orbit)*smooth(-45.6,-41.6,x)*(vellus?.18:smooth(2.75,7.75,y))
   if(mask<.04)continue
   N.set(coord(norm,0),coord(norm,1),coord(norm,2)).normalize()
   const head=1-smooth(-32,-19,x),leg=1-smooth(4,14,y)
@@ -96,12 +131,12 @@ export function makeFur(parent,quality=1){
   if(D.lengthSq()<.00001)D.set(0,-1,0)
   D.normalize();B.crossVectors(N,D).normalize()
   D.addScaledVector(B,s*(swirl*.52+.22*wave)+(rand()-.5)*.45).normalize()
-  const guard=rand()<.041
-  const len=(guard?4.55+1.8*rand():1.66+1.73*rand()+.57*tuft)*(1-.63*head)*(1-.44*leg)*(.25+.75*mask)
+  const guard=rand()<.041 && !vellus
+  const len=(vellus?.52:1)*(guard?4.55+1.8*rand():1.66+1.73*rand()+.57*tuft)*(1-.63*head)*(1-.44*leg)*(.25+.75*mask)
   const lift=(.26+.17*rand()+.05*wave)*len
   D.multiplyScalar(len)
   const shade=shadows(x,y,z)*(.68+.27*rand()+.088*tuft+.053*wave)
-  const width=(guard?.018:.019+rand()*.026)*(1-.27*head)*(1.16-.16*quality)
+  const width=(vellus?.48:1)*(guard?.018:.019+rand()*.026)*(1-.27*head)*(1.16-.16*quality)
   roots.set([x,y,z],3*count);D.toArray(dirs,3*count);N.toArray(norms,3*count)
   attrs.set([lift,width,shade,rand()-.5],4*count);count++
  }

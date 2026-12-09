@@ -23,44 +23,6 @@ function scaleTile(random){
   return map
 }
 
-function nails(parent){
-  // Same foot-local frame and digital fan as the resting limb cage.
-  const pos=[],colors=[],idx=[],n=10,m=10
-  for(const s of [-1,1])for(const hind of [false,true]){
-    const x0=(hind?26:-18)+2*s-1,z0=hind?14:8,split=hind?-3.24:-2.23
-    const toes=hind?5:4
-    for(let j=0;j<toes;j++){
-      const a=(toes-1)*.5-j,spread=a*(hind?1.67:1.71)
-      const length=(hind?9.9:7.9)-.43*a*a+.13*s*a
-      const start=pos.length/3
-      for(let k=0;k<=n;k++){
-        const q=k/n,t=.864+.34*q
-        const w=.223*pow(1-q,.66)*(.78+.28*sin(PI*q))
-        const b=new T.Color(0xf2b59f).lerp(new T.Color(0xfff4e4),Math.sqrt(q))
-        for(let l=0;l<m;l++){
-          const rad=tau*l/m,dx=cos(rad)*w
-          const x=split+(-length-split)*t+.11*a*dx
-          const y=-.28+.036*sin(PI*q)-.78*pow(q,2.12)+.69*w*sin(rad)
-          const z=a*1.08+(spread-a*1.08)*t+dx
-          pos.push(x0+x*cos(.07)+z*sin(.07),1.30+y,s*(z0-x*sin(.07)+z*cos(.07)))
-          colors.push(b.r,b.g,b.b)
-          if(k<n){
-            const i=start+k*m+l,h=start+k*m+(l+1)%m
-            if(s<0)idx.push(i,i+m,h,h,i+m,h+m)
-            else idx.push(i,h,i+m,h,h+m,i+m)
-          }
-        }
-      }
-    }
-  }
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  g.setIndex(idx);g.computeVertexNormals()
-  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.34,side:T.DoubleSide}))
-  mesh.name='Claws';parent.add(mesh)
-}
-
 export function makeTail(parent){
   let seed=0x9244
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -129,7 +91,7 @@ export function makeTail(parent){
     vertexColors:true,side:T.DoubleSide
   }))
   tail.name='Tail';bristles.name='Tail guard hairs'
-  parent.add(tail,bristles);nails(parent)
+  parent.add(tail,bristles)
   return seconds=>{
     const slow=sin(seconds*1.17)*.24+sin(seconds*.65)*.18
     const tip=slow+.51*sin(seconds*3.6)*pow(.5+.5*sin(seconds*.811),12)
