@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ふれあいと保定実習 ｜ MouseLab 23</title>
+<title>ふれあいと保定実習 ｜ MouseLab 24</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#183e37;font:16px/1.7 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:0 5% 40px}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:22px 0;border-bottom:1px solid #ccd8d2}a{color:#22685a;text-underline-offset:4px}h1{margin:24px 0 14px;font-size:clamp(25px,4vw,38px);letter-spacing:.025em}button,select{font:inherit;color:inherit;border:1px solid #c4d2cc;border-radius:9px;background:white;padding:8px 14px;cursor:pointer}button:hover{background:#e6efeb}#start{background:#126451;color:white;border:0;padding:12px 28px;font-weight:bold}#start:disabled{opacity:.55}figure{margin:0;position:relative;background:radial-gradient(ellipse at 50% 30%,#eff3ef,#a6bdbb);border-radius:18px;overflow:hidden}#screen{width:100%;height:clamp(270px,45vw,455px);display:block;cursor:grab;touch-action:none}#screen:active{cursor:grabbing}figcaption{position:absolute;left:18px;bottom:12px;color:#294c49;font-size:13px;pointer-events:none}.row{margin:12px 0}.tools{display:flex;gap:6px;flex-wrap:wrap}section{border-top:1px solid #ccd8d2;margin-top:24px;padding-top:14px}h2{font-size:20px;margin:0}p{margin:8px 0}#note,footer{font-size:14px;color:#526960}footer{margin-top:24px}#pad{position:fixed;width:1px;height:1px;pointer-events:none}input{accent-color:#126451;vertical-align:middle}label{white-space:nowrap}@media(max-width:550px){button,select{font-size:14px;padding:8px 10px}nav{font-size:14px}}
 [hidden]{display:none!important}.tabs{display:flex;gap:4px;background:#dfe9e4;padding:4px;border-radius:12px;width:fit-content;margin:20px 0}.tabs button{background:transparent;border:0;font-weight:600}.tabs [aria-pressed=true]{background:#165b4c;color:white}.stages{display:flex;flex-wrap:wrap;gap:6px}.stages button{font-size:14px;flex:1;white-space:nowrap;padding:9px}.stages button[aria-pressed=true]{border-color:#167562;color:#11564a;background:#d9eee4;font-weight:bold}#stepHelp{min-height:1.8em;color:#30574e;font-size:15px}#practiceNote{background:#e6eee7;padding:14px 18px;border-radius:12px}#practiceNote p{margin:3px 0}#status{background:#f5fbf3dd;padding:3px 9px;border-radius:7px;max-width:90%}
@@ -8,7 +8,7 @@
 #roamTools,#moveTools{border-radius:12px;background:#e3eee6;padding:8px 12px;font-size:14px;justify-content:flex-start;gap:16px}#catchTail,#replayMove{background:#126451;color:white;border-color:#126451;min-width:148px}#catchTail[aria-pressed=true]{background:white;color:#165b4c}#roamHint{color:#30574e}
 body{background:#f9fcfa;color:#21493f}main{max-width:920px}nav{border-color:#d0e5db;padding:15px 0;font-size:20px}
 nav strong{letter-spacing:-.04em}nav em{color:#307e70;font-family:Georgia}nav span{font-weight:700;font-size:16px}
-nav .site-links{display:flex;gap:1.25em;align-items:center}nav a{padding:6px 0}
+nav{flex-wrap:wrap;gap:4px 12px}nav .site-links{display:flex;flex-wrap:wrap;gap:0 1em;align-items:center}nav a{padding:6px 0}
 .tabs{background:#e4efea;border-radius:24px;margin:16px auto}.tabs button,#play button{border-radius:24px}
 .tabs [aria-pressed=true],#play button[aria-pressed=true]{background:#246957;color:white}
 #play{display:none}.home #play{display:flex;gap:6px;margin:14px 0;justify-content:center}
@@ -90,7 +90,7 @@ nav .site-links{display:flex;gap:1.25em;align-items:center}nav a{padding:6px 0}
 @media(max-width:690px){.tabs{display:grid;grid-template-columns:repeat(5,1fr);width:100%;gap:0}.tabs button{padding:10px 1px;font-size:clamp(11px,3.1vw,15px);white-space:nowrap}}
 </style>
 <main>
-<nav><strong>MouseLab <em>23</em></strong><span class="site-links"><a href="cotton.html">乾綿を移す</a><a href="v22.html">旧版 22</a><a href="v16.html">V16</a></span></nav>
+<nav><strong>MouseLab <em>24</em></strong><span class="site-links"><a href="cotton.html">乾綿を移す</a><a href="v23.html">旧版 23</a><a href="v22.html">22</a><a href="v16.html">V16</a></span></nav>
 <div class="tabs"><button id="companion" aria-pressed="false">ふれあい</button><button id="lab">姿勢の観察</button><button id="home">おさんぽ</button><button id="guided" aria-pressed="true">保定実習</button><button id="free" aria-pressed="false">自由観察</button></div>
 <h1 id="name">保定実習　持ち上げて観察</h1>
 <div id="lessonPanel">
@@ -159,7 +159,8 @@ nav .site-links{display:flex;gap:1.25em;align-items:center}nav a{padding:6px 0}
 <div id="courseOptions">
 <p>散歩・毛繕い　→　尾の移動　→　馴化　→　頸背部の保定　→　腹側の観察</p>
 <label>実習面 <select id="courseLid"><option value="virtual" selected>机に仮想の網蓋を表示</option><option value="physical">実物の網蓋に重ねる</option></select></label>
-<p id="surfaceHelp">右手で尾をつまんで約1 cm以上移動し、つまんだ高さに戻して約0.2秒止めると、網が出て馴化に進みます。</p></div>
+<p id="surfaceHelp">網を出すには、右手で尾をつまんだまま手前へ約1 cm移し、元の高さで約0.2秒止めます。持ち上げる必要はありません。</p>
+<p><b>馴化中</b>　右手は尾をつまんだまま。左手の指を4本揃えて肩から腰へなで、左手だけを浮かせます。右手が離れたら、5秒以内に尾をつまみ直すと回数を引き継げます。</p></div>
 <div class="row"><label>位置合わせ <select id="hand"><option value="right">右手</option><option value="left">左手</option></select></label>
 <label>頭胴長 <select id="size"><option>85</option><option selected>95</option><option>105</option></select> mm</label>
 <label>高さ補正 <select id="offset"><option>-15</option><option>-10</option><option selected>-5</option><option>0</option><option>5</option></select> mm</label></div>
@@ -170,7 +171,7 @@ nav .site-links{display:flex;gap:1.25em;align-items:center}nav a{padding:6px 0}
 <p>手のひらを上にして机のすぐ上で待つと、自分から乗ってきます。手を引くと机に戻ります。見守ると、立ち上がって見回したり、毛繕いをしたり、眠くなったりします。慣れた手の人差し指を少し離して止めると、近づいて匂いを嗅ぎます。眠った後は、手を離して見守ると、あくびをしたり、伸びた後に身震いしたり、後ろ足で耳の後ろを掻いたりします。指をそっと近づけたり、背中に触れたりしてみましょう。反応はこの体験のためのCG表現です。</p></div>
 <div id="practiceNote"><b>Quest 3 での練習</b>
 <p>空の網蓋か机の上で、緑の輪を合わせて1秒つまみます。標準では散歩の合間に毛繕いをします。途中で尾をつまむと、前足を下ろしてから移動に切り替わります。</p>
-<p><b>右手</b>　親指と人差し指を開いて尾のオレンジの部分に合わせ、緑になったらつまみます。青に変わったらつまんだまま手前へ移し、元の高さで少し止めます。<b>馴化</b>　左手の4本の指を揃え、指先から付け根までを模型の背中に沿わせて、肩から腰へゆっくりなでます。右手はつまんだまま、左手を浮かせてから繰り返すと、頸背部の目印が点灯します。上級では模型ごとに反応が変わります。<b>左手</b>　手のひらを下にし、尾側から耳のすぐ後ろへ進めます。人差し指を第2関節から内側に曲げ、親指の腹をその横に添えます。標準では残りの指も丸め、頸背部の目印で約0.2秒その形を保ちます。</p>
+<p><b>右手</b>　親指と人差し指を開いて尾のオレンジの部分に合わせ、緑になったらつまみます。青に変わったらつまんだまま手前へ移し、元の高さで少し止めます。<b>馴化</b>　左手の4本の指を揃え、指先から付け根までを模型の背中に沿わせて、肩から腰へゆっくりなでます。右手はつまんだまま、回数が増えたら左手だけ浮かせます。必要な回数に達すると、頸背部の目印が点灯します。右手が離れても5秒以内につまみ直せば、置き直した後も回数が残ります。上級では模型ごとに反応が変わります。<b>左手</b>　手のひらを下にし、尾側から耳のすぐ後ろへ進めます。人差し指を第2関節から内側に曲げ、親指の腹をその横に添えます。標準では残りの指も丸め、頸背部の目印で約0.2秒その形を保ちます。</p>
 <p>頭を上にして腹側を手前に返し、小指側で尾の根元を支える形を見本で確認します。背中中央を持ち上げると手から抜ける失敗例は、練習用の演出です。</p>
 <p>手の形と動きを確認するための試作です。力加減や実際の保定技術は評価しません。</p></div>
 <div id="freeHelp" hidden><p>空の網蓋か机の上で指を開き、親指と人差し指で緑の輪を合わせます。その場で1秒つまむとマウスが現れます。いったん手を離し、左右どちらかの人差し指を頭や背中に近づけると、マウスが立ち止まります。</p><p><b>持ち上げる</b>　頸背部（耳のすぐ後ろ）の上で親指と人差し指を開いてからつまみ、そのまま手を上げます。片手のまま指を開くと元の場所に戻ります。左右どちらの手でも操作できます。</p><p><b>両手で受ける</b>　もう片方の手のひらを上に向けて足の下へ。「両手で支えています」と出たら、つまんだ指を開きます。手のひらを台の近くまで下げるか、横に傾けると元の場所に戻ります。</p></div><p><b>置き直す</b>　位置合わせに使った手を模型と配置の中心から横に15 cm以上離し、指を開いてから1秒つまみます。</p>
@@ -1412,7 +1413,7 @@ function familiarStep(s,t,input){
   if(input)s.blocked=true;
  }
  const present=input&&[input.x,input.z,input.depth].every(Number.isFinite);
- const inRange=present&&input.x>=-23&&input.x<=34&&Math.abs(input.z)<12;
+ const inRange=present&&input.x>=(s.tracked?-26:-23)&&input.x<=(s.tracked?37:34)&&Math.abs(input.z)<12;
  const contact=inRange&&input.depth>=-.6;
  const prev=s.previous;
  const dx=contact&&prev?input.x-prev.x:0;
@@ -1426,25 +1427,40 @@ function familiarStep(s,t,input){
   s.speed=prev?(s.speed||0)+(raw-(s.speed||0))*(1-Math.exp(-dt/.055)):0;
   const approach=dt&&prev?(depth-prev.depth)/dt:0;
   demand=clamp((depth+1.1)/4.8,0,1.12);
-  if((!s.blocked||s.counted&&!s.tracked)&&(depth>s.depth||s.speed>s.limit*1.26||approach>220)){
+  // XR finger poses have brief lateral and vertical spikes. Evaluate
+  // progress along the back over the whole observed pass instead.
+  if((!s.blocked||s.counted&&!s.tracked)&&(depth>s.depth||!s.tracked&&(s.speed>s.limit*1.26||approach>220))){
    s.blocked=true;s.run=null;s.counted=false;s.startled=t;s.ready=false;
    if(!s.tracked)s.strokes=Math.max(0,s.strokes-1);
    s.message=depth>s.depth?'深すぎます。手を浮かせて浅く触れます':'速すぎます。手を浮かせてやり直します';
   }
   if(!s.blocked){
-   if(!s.ready&&!s.run&&x>=-22&&x<=-6&&depth>=.25)s.run={x,start:t,high:x};
+   if(!s.ready&&!s.run&&x>=(s.tracked?-25:-22)&&x<=(s.tracked?-5:-6)&&depth>=.25)
+    s.run={x,start:t,high:x,moving:t,middle:false,samples:0};
    const run=s.run;
    if(run){
     run.high=Math.max(run.high,x);
     const ms=t-run.start;
-    if(x<run.high-5||ms>3300){
+    // Require measured intermediate positions, not just smoothed
+    // interpolation between two disconnected observations.
+    if(s.tracked){
+     const offset=input.measuredX-run.x;
+     if(offset<=2)run.moving=t;
+     if(offset>=5&&offset<=17)run.middle=true;
+     run.samples++;
+    }
+    if(x<run.high-(s.tracked?8:5)||ms>3300){
      s.run=null;s.blocked=true;s.message='いったん手を浮かせて肩側に戻します';
-    }else if(x>=11&&x-run.x>=23){
+    }else if(s.tracked?x>=9&&x-run.x>=21:x>=11&&x-run.x>=23){
      s.blocked=true;s.run=null;
-     if(ms<370||(x-run.x)*1000/ms>s.limit){
+     const rushed=s.tracked?ms<150||t-run.moving<120||!run.middle||run.samples<5||
+      (x-run.x)*1000/Math.max(1,t-run.moving)>s.limit+85:ms<370||(x-run.x)*1000/ms>s.limit;
+     if(rushed){
       s.startled=t;s.message='もう少し時間をかけてなでます';
+      if(s.tracked)s.retryUntil=t+620;
      }else{
       s.strokes++;s.counted=true;s.ready=s.strokes>=s.needed;
+      if(s.tracked)s.confirmUntil=t+540;
       s.message=s.ready?'馴化クリア　頸背部の見本へ進めます':'手を浮かせて、もう一度なでます';
      }
     }else s.message='そのまま腰の方へ';
@@ -1672,28 +1688,41 @@ function trackedStroke(lines){
  return {x,z,depth:familiarBack(x,z)-y+r};
 }
 function courseStroke(s,t,pose,rays){
- const reject=hint=>{s.hint=hint;s.filtered=null;return null};
+ const reject=(hint,brief=false)=>{
+  s.hint=hint;
+  if(brief&&s.previous&&t>=s.at&&t-s.at<=85)return undefined;
+  s.filtered=null;return null;
+ };
  s.hint='';
- if(!pose||!rays)return reject('左手の4本の指を視野に入れます');
+ if(!pose||!rays)return reject('左手の4本の指を視野に入れます',true);
  if(pose.grip)return reject('左手の4本の指を伸ばします');
  if(!(pose.basis[7]<-.5))return reject('左手のひらを下に向けます');
  const input=trackedStroke(rays);
- if(!input)return reject('左手の4本を揃えて鼻の方向へ向けます');
+ if(!input)return reject('左手の4本を揃えて鼻の方向へ向けます',true);
  if(input.outside||Math.abs(input.z)>17)return reject('左手の指の腹を背中の中央に合わせます');
  if(input.x< -30||input.x>40)return reject('左手の指の腹を肩に合わせます');
- if(input.depth< -5)return reject('左手を背中に近づけ、肩から腰へ');
- if(input.depth>14)return reject('左手を少し浮かせて浅く触れます');
+ if(input.depth< -5)return reject('左手を背中に近づけ、肩から腰へ',!!s.run&&input.depth>=-9);
+ if(input.depth>14)return reject('左手を少し浮かせて浅く触れます',!!s.run&&input.depth<=18);
  const dt=t-(s.at??t),last=dt>0&&dt<95?s.filtered:null;
- const gain=last?1-Math.exp(-dt/48):1;
+ const gain=last?1-Math.exp(-dt/32):1;
  // Tolerate a small offset between optical fingertips and rendered fur.
  // Require actual forward travel and a lift before counting again.
- const current={x:input.x,z:input.z*.64,depth:.4+(input.depth+5)*.27};
+ const current={x:input.x,z:input.z*.64,depth:.4+(input.depth+5)*.27,measuredX:input.x};
  if(last)for(const k of ['x','z','depth'])current[k]=last[k]+gain*(current[k]-last[k]);
  s.filtered=current;
  return current;
 }
 function familiarPractice(a,t,pose){
- const q=a.lesson,s=a.familiar??=newFamiliar(a.practiceKind,a.attempt??0);
+ const q=a.lesson;
+ if(!a.familiar){
+  const saved=a.course&&q.credit;
+  a.familiar=newFamiliar(a.practiceKind,saved?.trial??a.attempt??0);
+  if(saved){
+   a.familiar.strokes=Math.min(saved.strokes,a.familiar.needed);
+   a.familiar.ready=a.familiar.strokes===a.familiar.needed;
+  }
+ }
+ const s=a.familiar;
  s.tracked=!!a.course;
  const tracking=pose?.open&&!pose.grip&&!pose.pinchCenter&&pose.basis[7]<-.65;
  const rays=tracking&&a.x&&pose.rays?pose.rays.map(([x,y,z,r])=>[x-a.x,y,z,r]):pose?.rays;
@@ -1701,14 +1730,18 @@ function familiarPractice(a,t,pose){
  if(input)s.tracks=rays;
  // Never invent a stroke during a lost sample. A short tracking gap
  // can resume the same stroke, but cannot count as a finger lift.
- if(a.course&&!rays&&s.previous&&t-s.at<88){
-  q.help=s.hint;return s.ready;
- }
+ if(a.course&&input===undefined)return s.ready;
  if(a.course&&s.ready)familiarStep(s,t,null);
  else familiarStep(s,t,input);
  if(!s.ready){
   a.action='馴化　'+(s.mode==='advanced'?'上級':'初級');
-  if(a.course)q.help=s.hint||s.message;
+  if(a.course){
+   const hint=s.run?'そのまま腰の方へ':t<s.confirmUntil?'1回できました。左手を浮かせて肩へ':
+    t<s.retryUntil?'左手を浮かせて、もう少しゆっくり':s.hint||s.message;
+   if(hint!==s.nextHint){s.nextHint=hint;s.hintSince=t}
+   if(!s.shownHint||s.run||t<s.confirmUntil||t<s.retryUntil||t-s.hintSince>=105)s.shownHint=hint;
+   q.help=s.shownHint;
+  }
   else q.help=!pose?'左手を視野に戻してください':!pose.open?'左手を開きます':!tracking?'手のひらを下に向けます':!pose.rays?'左手の4本の指を視野に入れます':!input?'指を揃えて尾側から頭へ向けます':s.message;
   return false;
  }
@@ -1752,11 +1785,31 @@ function courseGroom(a,t){
   if(q.from&&q.lost===null)q.help='つまんだまま手前へ。右手に続きます';
  }else if(a.familiar&&!a.slip&&!a.carry){
   const s=a.familiar;
-  a.action=s.ready?'3 / 5　馴化クリア　頸背部へ':'3 / 5　馴化　'+s.strokes+' / '+s.needed+' 回'+(s.run?'　なでています':'');
+  const pause=q.lost!=null||q.releasing!=null||q.holdPaused;
+  const state=pause?'右手を確認':t<s.confirmUntil?'＋1回':s.run?'左手を腰へ':
+   t-q.placed<1000&&a.course.grid?'網を表示':'右手は尾を保持';
+  a.action=s.ready&&!pause?'3 / 5　馴化クリア　頸背部へ':'3 / 5　馴化 '+s.strokes+' / '+s.needed+' 回　'+state;
+  if(!pause&&!s.ready&&!s.run&&t-q.placed<1000&&!s.contact&&!s.strokes)
+   q.help='右手は尾をつまんだまま、左手で肩から腰へ';
  }else if(free){
   a.action=a.speed>9?'自由行動　散歩':'自由行動　ひと休み';
  }
  if(!q.from&&q.nearTail&&q.ready&&q.lost===null)a.action='1 / 5　尾に合いました';
+ const saved=a.course.resume;
+ if(saved&&t>saved.until)a.course.resume=null;
+ else if(saved&&!q.from&&!q.nearTail){
+  a.action='尾をつまみ直す　馴化 '+saved.strokes+' / '+saved.needed+' 回';
+  q.help='あと'+Math.ceil((saved.until-t)/1000)+'秒以内に右手を開いて尾をつまみます';
+ }
+}
+function placementCue(a){
+ const q=a.lesson,d=q.drag;
+ const step=!d?.pulled?1:d.high?2:3;
+ a.action='2 / 5　'+(a.course.grid?'網を出す':'実物の網に置く')+'　'+['','移動','高さ','静止'][step]+
+  (q.credit?.strokes?'　馴化 '+q.credit.strokes+'回保持':'');
+ q.help=step===1?'右手で尾をつまんだまま、手前へ約1 cm':
+  step===2?'つまんだ高さまで右手を下ろす　あと約'+Math.max(1,Math.ceil((d.p[1]-d.start[1]-18)/10))+' cm':
+  'つまんだまま右手を約0.2秒止める　'+Math.floor((d.still||0)/47.5)*25+'%';
 }
 function courseGrid(a){
  return a.course?.grid&&a.lesson?.drag?.support&&!a.slip?'courseGrid':false;
@@ -1864,11 +1917,23 @@ function endCarry(a,t){
  if(c&&!c.returning)c.returning={t,posture:c.posture,rotation:c.rotation.slice(),shift:c.shift.slice(),x:a.x};
 }
 function resetPractice(a){
+ if(a.course)a.course.resume=null;
  if(!a.roam||a.carry)a.touch=0;
  if(a.roam&&a.lesson.from)resumeRoaming(a);
  if(a.practiceKind&&a.lesson.from)a.attempt=(a.attempt??0)+1;
  a.familiar=null;
  a.escapeAt=null;a.slip=null;a.lesson=lessonState(a.lesson.rounds);a.carry=null;a.x=0;a.action='1 / 5　'+lessons[0][0];
+}
+// Only finished strokes survive a re-seat. Never carry a partial stroke,
+// pose, grip timer, or an unfinished assessment across a release.
+function familiarCredit(a){
+ const s=a.familiar,q=a.lesson;
+ return s?{trial:q.credit?.trial??a.attempt??0,strokes:s.strokes,needed:s.needed}:q.credit;
+}
+function releasePracticeTail(a,t){
+ const saved=a.course&&!a.carry&&!a.slip&&familiarCredit(a);
+ resetPractice(a);
+ if(saved?.strokes)a.course.resume={...saved,until:t+5000};
 }
 function carryFrame(a,t,dt,pose,viewer){
  const q=a.lesson,c=a.carry;
@@ -1970,6 +2035,32 @@ function setTailLift(r,rise,point,ring,dt=0,velocity=[0,0]){
  r.liftPose.drift=drift;
  suspendedSwing(r.liftPose,last,dt,velocity);
 }
+// Test the hand's placement independently of the body's turn. A brief
+// optical jump pauses the timer. Sustained movement starts a new dwell.
+function courseLanding(d,dt){
+ const [x,,z]=d.p;
+ const clear=()=>{d.still=0;d.away=0;d.rest=null};
+ d.settled=false;
+ if(!d.pulled||d.limited){clear();return}
+ const low=!d.high;
+ if(!d.rest){
+  if(low){d.rest=[x,z];d.last=d.rest;d.still=d.away=d.path=0}
+  return;
+ }
+ const drift=Math.hypot(x-d.rest[0],z-d.rest[1]);
+ if(!low||drift>11){
+  d.away+=dt;
+  if(d.away>=110||drift>33)clear();
+  return;
+ }
+ d.away=0;
+ d.path+=Math.hypot(x-d.last[0],z-d.last[1]);d.last=[x,z];
+ // A slow, straight drag can stay inside the jitter radius for 0.2 s.
+ // Wait for it to stop; random jitter has much less net displacement.
+ if(d.still>=80&&drift>6&&drift>.95*d.path){clear();return}
+ d.still+=dt;
+ d.settled=d.still>=190;
+}
 function steerTail(a,p,dt){
  const q=a.lesson,r=a.roam,d=q.drag;
  const raw=sub(p,d.start),travel=Math.hypot(raw[0],raw[2]);
@@ -1979,9 +2070,10 @@ function steerTail(a,p,dt){
   const [dx,dy,dz]=sub(p,d.support.hand);
   // Keep the grid fixed across small corrections, occlusion spikes and
   // resting the pinching hand lower on the table during a stroke.
-  const reposition=dy>21||Math.hypot(dx,dz)>32;
+  const side=Math.hypot(dx,dz);
+  const reposition=dy>24||side>40;
   d.leave=reposition?(d.leave||0)+dt:0;
-  if(d.leave<170)return;
+  if(d.leave<(dy>48||side>65?125:310))return;
   d.support=null;d.still=d.leave=0;d.rest=null;
  }
  // Ignore small optical jitter and keep the heading when the hand stops.
@@ -2004,7 +2096,7 @@ function steerTail(a,p,dt){
  r.angle+=clamp(error*(1-Math.exp(-dt/65)),-dt*.007,dt*.007);
  // Limit articulation, never the tracked vertical travel. The desk
  // deadband only applies near landing, not throughout the lift.
- const dead=a.course?14:8;
+ const dead=a.course?18:8;
  const pin=r.tailPin.path[d.ring];
  const blend=a.course?liftEase(dead,dead+28,delta[1]):0;
  const rise=Math.max(0,delta[1]-dead+blend*(dead+d.start[1]-pin[1]));
@@ -2018,14 +2110,11 @@ function steerTail(a,p,dt){
  d.limited=Math.hypot(r.x-tx,r.z-tz)>6;
  d.moved=true;
  d.high=!!r.liftPose||raw[1]>dead+5;
- d.pulled=travel>=(a.course?10:7)||d.pulled;
+ // Filtering approaches an exact 10 mm target asymptotically.
+ d.pulled=(a.course?span>=9.95:travel>=7)||d.pulled;
  d.settled=!d.high&&!d.limited&&Math.abs(error)<.10&&Math.hypot(jump[0],jump[2])<14;
  if(a.course){
-  const quiet=d.pulled&&!d.high&&!d.limited&&Math.abs(error)<.17&&Math.hypot(...jump)<15;
-  if(!quiet||!d.rest||Math.hypot(...sub(d.p,d.rest))>10){
-   d.rest=quiet?d.p.slice():null;d.still=0;
-  }else d.still+=dt;
-  d.settled=d.still>=180;
+  courseLanding(d,dt);
   if(d.settled)d.support={hand:d.p.slice(),x:r.x,z:r.z,angle:r.angle};
  }
 }
@@ -2065,7 +2154,7 @@ function practiceFrame(a,t,hands,pose,viewer){
  // another recorded displacement before evaluating that contact.
  if(r.clip&&!q.from&&q.ready&&right&&right.gap<26)r.time=t;
  advanceRoaming(a,t);
- if(q.drag&&!a.carry&&right&&right.gap<=(a.course?39:35)){
+ if(q.drag&&!a.carry&&right&&right.gap<=tailOpenGap(a)){
   if(a.course&&a.groom){
    const delta=sub(right.p,q.drag.start);
    if(Math.hypot(delta[0],delta[2])>=10)q.drag.pulled=true;
@@ -2145,6 +2234,9 @@ function atMovingTail(a,t,p){
  }
  return false;
 }
+function tailOpenGap(a){
+ return a.course?(a.lesson.drag?.support?43:39):35;
+}
 function localPracticeFrame(a,t,hands,pose,viewer){
  const q=a.lesson;
  const interval=q.time===null?0:t-q.time,dt=clamp(interval,0,65);q.time=t;
@@ -2156,20 +2248,25 @@ function localPracticeFrame(a,t,hands,pose,viewer){
  const cue=()=>{a.action=(q.step+1)+' / 5　'+lessons[q.step][0]};
  cue();
  const tail=hands.find(h=>h.id==='right');
+ q.holdPaused=false;
  if(!tail){
-  if(a.familiar)familiarStep(a.familiar,t,null);
+  // Pause both hands across a brief missing frame. Do not score or
+  // mistake the absence of the right hand for a left-hand lift.
+  if(a.familiar&&(!a.course||t-a.familiar.at>85))familiarStep(a.familiar,t,null);
   cancelGrip(q);q.lost??=t;q.nearTail=false;q.releasing=null;
   if(!a.course||t-q.lost>120){q.ready=false;q.candidate=null}
   q.help=q.from?'つまんだまま右手を視野に戻します':'右手を視野に入れ、指を開いてください';
   const grace=q.drag?.support&&pose?1400:720;
-  if(t-q.lost>grace&&q.from)resetPractice(a);
+  if(t-q.lost>grace&&q.from)releasePracticeTail(a,t);
   return;
  }
  q.lost=null;
  if(!q.from){
   if(a.course){
    if(!courseTail(a,t,q,tail))return;
-   q.from=tail.p.slice();move(1);cue();q.help='青い尾をつまんだまま手前へ約1 cm以上移動';return;
+   if(t<=a.course.resume?.until){q.credit=a.course.resume;a.attempt=q.credit.trial}
+   a.course.resume=null;
+   q.from=tail.p.slice();move(1);placementCue(a);return;
   }
   if(tail.gap>34){q.ready=true;q.help=lessons[0][1]}
   if(tail.gap>=24||!q.ready)return;
@@ -2179,24 +2276,34 @@ function localPracticeFrame(a,t,hands,pose,viewer){
   if(!hit){q.help='尾の色が変わった部分で、右手の指を開き直します';return}
   q.from=tail.p.slice();move(1);cue();return;
  }
- if(tail.gap>(a.course?39:35)){
+ if(tail.gap>tailOpenGap(a)){
   q.releasing??=t;cancelGrip(q);
-  if(!a.course||t-q.releasing>=110)resetPractice(a);
+  q.help='右手の親指と人差し指を合わせます';
+  if(!a.course||t-q.releasing>=130)releasePracticeTail(a,t);
   return;
  }
  q.releasing=null;
  if(q.drag){
   const d=q.drag;
   if(!d.pulled||!d.settled){
+   if(a.course&&a.familiar)q.credit=familiarCredit(a);
    a.familiar=null;cancelGrip(q);move(1);cue();
    if(d.limited)q.help='配置した場所の近くに右手を戻してください';
-   else if(d.high)q.help='右手をつまんだ高さまで下ろす　あと約'+Math.max(1,Math.ceil((d.p[1]-d.start[1]-(a.course?14:8))/10))+' cm';
+   else if(a.course)placementCue(a);
+   else if(d.high)q.help='右手をつまんだ高さまで下ろす　あと約'+Math.max(1,Math.ceil((d.p[1]-d.start[1]-8)/10))+' cm';
    else if(!d.pulled)q.help='尾をつまんだまま、手前へ約1 cm以上移動';
-   else if(a.course)q.help=(a.course.grid?'網を表示':'馴化へ')+'　右手を0.2秒止める　'+Math.floor((d.still||0)/18)*10+'%';
    else q.help='位置が決まったら、右手をそのまま止めます';
    return;
   }
-  if(q.step===1){move(2);cue();if(!a.course)return}
+  if(q.step===1){move(2);cue();if(!a.course)return;q.placed=t}
+  // The release delay keeps the grid stable, but it never substitutes
+  // for a current right pinch when scoring the left hand or the nape.
+  if(a.course&&(d.leave>0||tail.gap>39)){
+   q.holdPaused=true;cancelGrip(q);
+   if(a.familiar&&t-a.familiar.at>85)familiarStep(a.familiar,t,null);
+   q.help=d.leave>0?'右手を尾の位置に戻します':'右手で尾をつまんだままにします';
+   return;
+  }
  }else{
   // Non-roaming reference poses use the original short straight pull.
   const [dx,dy,dz]=sub(tail.p,q.from);
@@ -9281,7 +9388,7 @@ function preview(){
  $('home').onclick=()=>switchPanel(true,true);
  $('courseLid').onchange=()=>{
   $('surfaceHelp').textContent=$('courseLid').value==='virtual'
-   ?'右手で尾をつまんで約1 cm以上移動し、つまんだ高さに戻して約0.2秒止めると、網が出て馴化に進みます。'
+   ?'網を出すには、右手で尾をつまんだまま手前へ約1 cm移し、元の高さで約0.2秒止めます。持ち上げる必要はありません。'
    :'仮想の網は出ません。尾をつまんで約1 cm以上移動し、つまんだ高さに戻して約0.2秒止めると馴化に進みます。';
  };
  switchPanel(true,location.hash==='#walk',['#skin','#tail','#hand','#slip','#practice'].includes(location.hash));
@@ -9703,7 +9810,7 @@ async function start(){
    const pose=f.getViewerPose(space);
    const exitStep=exit.update(t,f,pose,space);
    if(exitStep===20){exit.finish();return}
-   if(!pose){disarm();if(animal.lesson&&!animal.carry){cancelGrip(animal.lesson);if(animal.lesson.from){animal.lesson.lost??=t;if(t-animal.lesson.lost>720)resetPractice(animal)}}releaseGrip(animal.grip,t);if(animal.carry)endCarry(animal,t);return}
+   if(!pose){disarm();if(animal.lesson&&!animal.carry){cancelGrip(animal.lesson);if(animal.lesson.from){animal.lesson.lost??=t;if(t-animal.lesson.lost>720)releasePracticeTail(animal,t)}}releaseGrip(animal.grip,t);if(animal.carry)endCarry(animal,t);return}
    const hand=Array.from(session.inputSources).find(i=>i.handedness===side&&i.hand)?.hand;
    function tip(name){const j=hand?.get(name+'-tip');return j?f.getJointPose(j,space)?.transform.position:null}
    const a=tip('index-finger'),b=tip('thumb');
