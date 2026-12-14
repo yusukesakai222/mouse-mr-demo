@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ふれあいと保定実習 ｜ MouseLab 27</title>
+<title>ふれあいと保定実習 ｜ MouseLab 28</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#183e37;font:16px/1.7 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:0 5% 40px}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:22px 0;border-bottom:1px solid #ccd8d2}a{color:#22685a;text-underline-offset:4px}h1{margin:24px 0 14px;font-size:clamp(25px,4vw,38px);letter-spacing:.025em}button,select{font:inherit;color:inherit;border:1px solid #c4d2cc;border-radius:9px;background:white;padding:8px 14px;cursor:pointer}button:hover{background:#e6efeb}#start{background:#126451;color:white;border:0;padding:12px 28px;font-weight:bold}#start:disabled{opacity:.55}figure{margin:0;position:relative;background:radial-gradient(ellipse at 50% 30%,#eff3ef,#a6bdbb);border-radius:18px;overflow:hidden}#screen{width:100%;height:clamp(270px,45vw,455px);display:block;cursor:grab;touch-action:none}#screen:active{cursor:grabbing}figcaption{position:absolute;left:18px;bottom:12px;color:#294c49;font-size:13px;pointer-events:none}.row{margin:12px 0}.tools{display:flex;gap:6px;flex-wrap:wrap}section{border-top:1px solid #ccd8d2;margin-top:24px;padding-top:14px}h2{font-size:20px;margin:0}p{margin:8px 0}#note,footer{font-size:14px;color:#526960}footer{margin-top:24px}#pad{position:fixed;width:1px;height:1px;pointer-events:none}input{accent-color:#126451;vertical-align:middle}label{white-space:nowrap}@media(max-width:550px){button,select{font-size:14px;padding:8px 10px}nav{font-size:14px}}
 [hidden]{display:none!important}.tabs{display:flex;gap:4px;background:#dfe9e4;padding:4px;border-radius:12px;width:fit-content;margin:20px 0}.tabs button{background:transparent;border:0;font-weight:600}.tabs [aria-pressed=true]{background:#165b4c;color:white}.stages{display:flex;flex-wrap:wrap;gap:6px}.stages button{font-size:14px;flex:1;white-space:nowrap;padding:9px}.stages button[aria-pressed=true]{border-color:#167562;color:#11564a;background:#d9eee4;font-weight:bold}#stepHelp{min-height:1.8em;color:#30574e;font-size:15px}#practiceNote{background:#e6eee7;padding:14px 18px;border-radius:12px}#practiceNote p{margin:3px 0}#status{background:#f5fbf3dd;padding:3px 9px;border-radius:7px;max-width:90%}
@@ -90,7 +90,7 @@ nav{flex-wrap:wrap;gap:4px 12px}nav .site-links{display:flex;flex-wrap:wrap;gap:
 @media(max-width:690px){.tabs{display:grid;grid-template-columns:repeat(5,1fr);width:100%;gap:0}.tabs button{padding:10px 1px;font-size:clamp(11px,3.1vw,15px);white-space:nowrap}}
 </style>
 <main>
-<nav><strong>MouseLab <em>27</em></strong><span class="site-links"><a href="cotton.html">乾綿を移す</a><a href="v24.html">旧版 24</a><a href="v23.html">23</a><a href="v22.html">22</a><a href="v16.html">V16</a></span></nav>
+<nav><strong>MouseLab <em>28</em></strong><span class="site-links"><a href="cotton.html">乾綿を移す</a><a href="v27.html">旧版 27</a><a href="v24.html">24</a><a href="v23.html">23</a><a href="v22.html">22</a><a href="v16.html">V16</a></span></nav>
 <div class="tabs"><button id="companion" aria-pressed="false">ふれあい</button><button id="lab">姿勢の観察</button><button id="home">おさんぽ</button><button id="guided" aria-pressed="true">保定実習</button><button id="free" aria-pressed="false">自由観察</button></div>
 <h1 id="name">保定実習　持ち上げて観察</h1>
 <div id="lessonPanel">
@@ -102,7 +102,7 @@ nav{flex-wrap:wrap;gap:4px 12px}nav .site-links{display:flex;flex-wrap:wrap;gap:
 <div id="subjects" hidden><button id="familiar" aria-pressed="false">馴化</button><button id="suspension" aria-pressed="true">尾と姿勢</button><button id="fingers" aria-pressed="false">左手の向き</button><button id="skinView" aria-pressed="false">皮膚と呼吸</button><button id="mistake" aria-pressed="false">失敗例</button></div>
 <button id="toGuide" hidden>左手の形を試す</button>
 <figure><label id="gridChoice" hidden><input type="checkbox" id="wire"> 網蓋</label><span id="status" style="position:absolute;top:14px;left:18px;color:#214b41;font-weight:600;font-size:14px;pointer-events:none"></span><canvas id="screen" aria-label="白マウスの立体モデル"></canvas><span hidden id="famAim"></span><span id="ripple" aria-hidden="true"></span><button id="petView" aria-pressed="false">その場でなでる</button><figcaption id="hint">ドラッグで視点移動</figcaption></figure>
-<div id="companionTools" hidden><button id="offerFinger" aria-pressed="false">指を差し出す</button><button id="offerPalm" aria-pressed="false">手のひらを差し出す</button><span>背中を何度かゆっくりなでてから、指を差し出してみよう。</span></div>
+<div id="companionTools" hidden><button id="offerFinger" aria-pressed="false">指を差し出す</button><button id="offerPalm" aria-pressed="false">手のひらを差し出す</button><span>顎の下や耳の付け根を、指先でゆっくりさすってみよう。</span></div>
 <div id="liftPanel" hidden>
 <div class="row"><button id="animateLift">高さを止める</button><button id="replayLift">最初から</button><label><input type="checkbox" id="faceFollow">頭部を追う</label></div>
 <label class="height">床面<input type="range" id="liftHeight" min="0" max="80" step="0.1" value="0" aria-label="尾の高さ">上方</label>
@@ -159,8 +159,8 @@ nav{flex-wrap:wrap;gap:4px 12px}nav .site-links{display:flex;flex-wrap:wrap;gap:
 <div id="courseOptions">
 <p>散歩・毛繕い　→　尾の移動　→　馴化　→　頸背部の保定　→　腹側の観察</p>
 <label>実習面 <select id="courseLid"><option value="virtual" selected>机に仮想の網蓋を表示</option><option value="physical">実物の網蓋に重ねる</option></select></label>
-<p id="surfaceHelp">網を出すには、右手で尾をつまんだまま手前へ約1 cm移し、元の高さで約0.2秒止めます。頭が奥を向くと網が出ます。持ち上げる必要はありません。</p>
-<p><b>馴化中</b>　右手は尾をつまんだまま。左手の指を4本揃えて肩の水色から腰の緑へなで、左手だけを浮かせます。速すぎるときや指が深く入りすぎたときは、視界上部に直し方が出ます。右手が離れたら、5秒以内に尾をつまみ直すと回数を引き継げます。</p>
+<p id="surfaceHelp">網を出すには、右手で尾をつまんだまま手前へ約1 cm移し、元の高さで約0.2秒止めます。頭が奥を向くと網が出て、案内がマウスのそばに移ります。</p>
+<p><b>馴化中</b>　右手は尾をつまんだまま。左手の指を4本揃えて肩の水色から腰の緑へなで、左手だけを浮かせます。速すぎるときや指が深く入りすぎたときは、マウスのそばに直し方が出ます。右手が離れたら、5秒以内に尾をつまみ直すと回数を引き継げます。</p>
 <p><b>保定へ</b>　耳の後ろのオレンジに左手を合わせます。目印が緑になったら、曲げた人差し指の横に親指の腹を寄せます。位置と形が両方○になったら両手を止め、「左手で持ち上げる」の表示で左手を上げます。手の中の位置と傾きの標準設定はV16と同じです。</p></div>
 <div class="row"><label>位置合わせ <select id="hand"><option value="right">右手</option><option value="left">左手</option></select></label>
 <label>頭胴長 <select id="size"><option>85</option><option selected>95</option><option>105</option></select> mm</label>
@@ -168,7 +168,7 @@ nav{flex-wrap:wrap;gap:4px 12px}nav .site-links{display:flex;flex-wrap:wrap;gap:
 <div class="row"><label>手の重なり <select id="mask"><option value="1" selected>標準</option><option value="0.85">細め</option><option value="1.15">太め</option><option value="0">オフ（V3）</option></select></label>
 <span style="font-size:14px;color:#526960">手の周りに隙間が出たら「細め」、指が隠れたら「太め」</span></div>
 <div id="companionHelp" hidden>
-<p><b>ふれあい</b>　机の上に緑の輪を合わせて1秒つまみ、指を開きます。人差し指を鼻先へそっと近づけたり、背中をゆっくりなでたりしてみてください。</p>
+<p><b>ふれあい</b>　机の上に緑の輪を合わせて1秒つまみ、指を開きます。人差し指を鼻先に近づけると匂いを確かめます。顎の下や耳の付け根を小さく往復させてなでると、目を細めて指に顔を寄せます。</p>
 <p>手のひらを上にして机のすぐ上で待つと、自分から乗ってきます。手を引くと机に戻ります。見守ると、立ち上がって見回したり、毛繕いをしたり、眠くなったりします。慣れた手の人差し指を少し離して止めると、近づいて匂いを嗅ぎます。眠った後は、手を離して見守ると、あくびをしたり、伸びた後に身震いしたり、後ろ足で耳の後ろを掻いたりします。指をそっと近づけたり、背中に触れたりしてみましょう。反応はこの体験のためのCG表現です。</p></div>
 <div id="practiceNote"><b>Quest 3 での練習</b>
 <p>空の網蓋か机の上で、緑の輪を合わせて1秒つまみます。標準では散歩の合間に毛繕いをします。途中で尾をつまむと、前足を下ろしてから移動に切り替わります。</p>
@@ -2488,6 +2488,111 @@ function localPracticeFrame(a,t,hands,pose,viewer){
 }
 
 </script>
+<script data-file="guide-panel.js">
+// In MR the eyes share one camera-facing card at the mouse's depth.
+// The unit plane is perpendicular to the viewer's forward axis. Its
+// coordinates are slopes, so the text stays the same angular size.
+function guidePanel(a,anchor,scale,yaw,pose,hands,t){
+ const q=a?.lesson;
+ if(!anchor||!a.course||!q?.drag?.support||q.step<2||a.slip){
+  if(q)q.panel=null;
+  return null;
+ }
+ const m=pose.transform.matrix;
+ const project=(p,r=0)=>{
+  const x=p[0]-m[12],y=p[1]-m[13],z=p[2]-m[14];
+  const axis=i=>x*m[i]+y*m[i+1]+z*m[i+2],d=-axis(8);
+  return d>.075?{x:axis(0)/d,y:axis(4)/d,d,r:r/d}:null;
+ };
+ const mouse=(p,r)=>{
+  const c=a.carry;
+  if(c)p=add(add(c.pivot,c.shift),carryVector(c.matrix,sub(p,c.pivot)));
+  const [u,v]=rotateXZ(p[0],p[2],a.angle);
+  const [x,z]=rotateXZ(a.x+u,a.z+v,yaw);
+  return project(add(anchor,mul([x,p[1],z],scale)),scale*r);
+ };
+ const middle=mouse([0,20,0],23);
+ if(!middle){q.panel=null;return null}
+ const body=[middle,mouse([-37,23,0],20),mouse([30,18,0],21)].filter(Boolean);
+ const obstacles=hands.map(j=>project(j.p,Math.max(.009,j.r||0))).filter(Boolean);
+ const box={l:Infinity,r:-Infinity,b:Infinity,t:-Infinity};
+ for(const p of body){
+  box.l=Math.min(box.l,p.x-p.r);box.r=Math.max(box.r,p.x+p.r);
+  box.b=Math.min(box.b,p.y-p.r);box.t=Math.max(box.t,p.y+p.r);
+ }
+ // Intersect both frusta and stay inside the central recording area.
+ // Reserve a little extra width for the different eye origins on near lifts.
+ let l=-.68,r=.68,b=-.41,u=.41;
+ for(const eye of pose.views){
+  const f=eye.projectionMatrix;
+  if(!f||!(f[0]>0&&f[5]>0))continue;
+  const inset=.04+.035/Math.max(.24,middle.d);
+  l=Math.max(l,(-1+f[8])/f[0]+inset);r=Math.min(r,(1+f[8])/f[0]-inset);
+  b=Math.max(b,(-1+f[9])/f[5]+.05);u=Math.min(u,(1+f[9])/f[5]-.05);
+ }
+ const w=.334,h=.123,hw=w/2,hh=h/2;
+ if(r-l<w||u-b<h){q.panel=null;return null}
+ const options=[],gap=.032;
+ const exit=exitPanel;
+ function candidate(key,x,y,rank){
+  const cy=clamp(y,b+hh,u-hh);
+  const belowExit=(exit.y-exit.height*.5)/exit.depth-hh-.014;
+  const rightLimit=cy<belowExit?r:(exit.x-exit.width*.5)/exit.depth-.018;
+  const cx=clamp(x,l+hw,Math.min(r,rightLimit)-hw);
+  const hits=(x,y,rx,ry)=>Math.abs(cx-x)<hw+rx&&Math.abs(cy-y)<hh+ry;
+  const covered=hits((box.l+box.r)*.5,(box.b+box.t)*.5,(box.r-box.l)*.5+.009,(box.t-box.b)*.5+.009);
+  const button=hits(exit.x/exit.depth,exit.y/exit.depth,.5*exit.width/exit.depth+.012,.5*exit.height/exit.depth+.012);
+  const cost=rank+Math.hypot(cx-x,cy-y)*2+(button?60:0)+(covered?100:0)+
+   obstacles.reduce((s,p)=>s+(hits(p.x,p.y,p.r+.012,p.r+.012)?1:0),0);
+  options.push({key,x:cx,y:cy,cost,unsafe:covered||button});
+ }
+ // Keep the left-hand approach to the nape clear whenever possible.
+ const row=middle.y+.035;
+ candidate('right',box.r+hw+gap,row,0);
+ candidate('left',box.l-hw-gap,row,.26);
+ candidate('above',middle.x,box.t+hh+gap,.70);
+ candidate('below',middle.x,box.b-hh-gap,1.2);
+ const best=options.reduce((a,b)=>a.cost<=b.cost?a:b);
+ const s=q.panel??={key:best.key};
+ let chosen=options.find(p=>p.key===s.key);
+ // Avoid flickering across the model in response to a passing finger.
+ // A viewport edge or a turn that covers the animal takes priority.
+ if(chosen.key!==best.key&&chosen.cost>best.cost+.45){
+  if(s.pending!==best.key){s.pending=best.key;s.since=t}
+  if(chosen.unsafe||t-s.since>=220){chosen=best;s.key=best.key;s.pending=null}
+ }else s.pending=null;
+ const d=clamp(middle.d,.24,1.1);
+ const center=[0,1,2].map(i=>m[12+i]+d*(m[i]*chosen.x+m[4+i]*chosen.y-m[8+i]));
+ return {center,width:w*d,height:h*d,side:chosen.key};
+}
+// Wrap at Japanese punctuation when possible. Do not elide the correction.
+function guideLines(g,text,width){
+ const chars=Array.from(text);
+ if(g.measureText(text).width<=width)return [text];
+ let split=Math.ceil(chars.length/2),score=-Infinity;
+ for(let i=3;i<=chars.length-3;i++){
+  if('。、）」'.includes(chars[i]))continue;
+  const rank=('。、　'.includes(chars[i-1])?12:'にをでへとがのらは'.includes(chars[i-1])?6:0)-Math.abs(i-chars.length/2);
+  if(rank>score&&g.measureText(chars.slice(0,i).join('')).width<=width&&
+    g.measureText(chars.slice(i).join('')).width<=width){split=i;score=rank}
+ }
+ return [chars.slice(0,split).join(''),chars.slice(split).join('')];
+}
+function drawGuideCard(g,title,help){
+ const headline=title.replace(/^(\d) \/ 5　/,'$1/5  ').replace(/(\d) \/ (\d) 回/,'$1/$2回');
+ const caution=/すぎ|中断|逆方向|未検出|ずれ|△|確認中|途中|離れました|戻します|高いです/.test(title+help);
+ const accent=caution?'#ffce8a':'#9af5d8';
+ g.clearRect(0,0,784,288);
+ g.fillStyle='rgba(7,44,44,.95)';
+ g.beginPath();g.roundRect(0,0,784,288,34);g.fill();
+ g.fillStyle=accent;g.font='bold 48px sans-serif';g.fillText(headline,34,68,716);
+ g.fillStyle='rgba(224,255,247,.24)';g.fillRect(34,91,716,3);
+ g.fillStyle='#fff';g.font='bold 50px sans-serif';
+ const lines=guideLines(g,help,716);
+ lines.forEach((line,i)=>g.fillText(line,34,(lines.length===1?204:169)+i*68,716));
+}
+
+</script>
 <script data-file="stroll-data.js">
 // Weinreb et al. (2024) Keypoint-MoSeq, CC BY 4.0, doi:10.5281/zenodo.10636983
 // Frames 11960..12379. Filtered and retargeted.
@@ -3526,14 +3631,18 @@ function turnPose(a,state,old,yaw,dt,run){
  // Lead with the shoulders. Use a short distance along the actual route
  // so the bend begins before the centre crosses the corner.
  const d=a.distance+18;
- const ahead=a.friend?.after?.heading??(a.roam?roamPoint(d,a.roam).angle:route(d)[2]);
+ // Only the demonstration walk follows route(). A companion may be
+ // heading anywhere, even at the very same cumulative travel distance.
+ const ahead=a.friend?(a.friend.after?.heading??a.friend.heading??a.angle):
+  a.roam?roamPoint(d,a.roam).angle:route(d)[2];
  const delta=Math.atan2(sin(ahead-a.angle),cos(ahead-a.angle));
  // Keep looking around the corner through a short sniffing pause. Let
  // the head lead by a few degrees before the shoulders catch up.
  state.intent=Math.max(state.pace,old.intent*Math.exp(-dt/520));
+ const guiding=a.friend&&!a.friend.after;
  const look=Math.tanh(1.5*delta);
- const lead=.56*Math.tanh(1.5*delta+.11*state.bend)*Math.max(state.pace,.64*state.intent);
- state.neck=old.neck+(.14*look*state.intent-old.neck)*(1-Math.exp(-dt/42));
+ const lead=(guiding ? .13 : .56)*Math.tanh(1.5*delta+.11*state.bend)*Math.max(state.pace,.64*state.intent);
+ state.neck=old.neck+((guiding ? .084 : .14)*look*state.intent-old.neck)*(1-Math.exp(-dt/42));
  state.shoulder=old.shoulder+(lead-old.shoulder)*(1-Math.exp(-dt/96));
  // Retain the old heading behind the ribs. Decay per distance as well as
  // time so slow walking and stops do not leave the hips twisted.
@@ -6034,7 +6143,8 @@ function mountSteps(a,state,old){
 }
 function companionExpression(a,t,ms){
  const s=a.friend,p=s.pet;
- const m=s.face??={fold:0,rise:0,release:0,blink:0,near:0,lids:[0,0],pressed:false,at:-1e5,off:-1e5};
+ const m=s.face??={fold:0,rise:0,release:0,blink:0,near:0,lids:[0,0],pressed:false,at:-1e5,off:-1e5,
+  jaw:0,ear:0,nuzzle:0};
  const ease=(v,goal,tau)=>v+(goal-v)*(1-Math.exp(-ms/tau));
  const soft=p&&a.pressure>0&&!a.groom&&!s.nap;
  const glide=soft&&p.reward>0;
@@ -6044,7 +6154,14 @@ function companionExpression(a,t,ms){
  const face=soft?1-liftEase(-24,0,a.petX):0;
  const pressure=soft?a.pressure:0;
  const sweep=glide?liftEase(-26,10,a.petX):0;
- m.fold=ease(m.fold,face*pressure,soft?61:134);
+ const jaw=soft&&p.caress==='chin',ear=soft&&p.caress==='ear';
+ const relax=jaw||ear;
+ // Let the lids lead. The chin rises over the next few breaths of
+ // motion; the ear and the cheek spring back at different rates.
+ m.jaw=ease(m.jaw,jaw?1:0,jaw?152:204);
+ m.ear=ease(m.ear,ear?p.rub.side:0,ear?87:136);
+ m.nuzzle=ease(m.nuzzle,ear?p.rub.side:jaw?clamp(a.petZ/16,-.56,.56):0,relax?178:225);
+ m.fold=ease(m.fold,face*pressure*(1-.8*m.jaw-.52*Math.abs(m.ear)),soft?61:134);
  m.rise=ease(m.rise,sweep*pressure,glide?138:227);
  m.near=ease(m.near,soft?clamp(a.petZ/10,-1,1):0,85);
  const recovery=Math.exp(-(((t-m.off-178)/160)**2))*m.release;
@@ -6055,10 +6172,11 @@ function companionExpression(a,t,ms){
   const bias=(2*i-1)*m.near;
   const d=s.after?.detail;
   const lid=(d?d.lid+d.fold*(i===0?-1:1)*.14:0)+.39*(s.after?.sink||0)+pressure*(.25+.41*face+.17*(glide?1:0)+.10*bias)+.22*m.blink;
-  m.lids[i]=ease(m.lids[i],clamp(lid,0,d?.lid?1:.92),soft?78-23*bias:d?.lid?66:173+18*bias);
+  const squint=jaw?.87+.045*cos(t*.008):ear?.83+.11*bias+.025*sin(t*.009):0;
+  m.lids[i]=ease(m.lids[i],clamp(Math.max(lid,squint),0,d?.lid?1:.96),soft?78-23*bias:d?.lid?66:173+18*bias);
  }
- m.chin=.33*m.rise+.088*recovery-.101*m.fold;
- m.cheek=.71*m.fold+.43*m.rise;
+ m.chin=.33*m.rise+.088*recovery-.101*m.fold+(.277+.027*sin(t*.008))*m.jaw+.064*Math.abs(m.ear);
+ m.cheek=.71*m.fold+.43*m.rise+.31*m.jaw+.33*Math.abs(m.ear);
  m.shiver=.12*sin(t*.037)*recovery;
 }
 // Slow intake followed by a longer exhale. Stagger the flank and rib
@@ -6327,16 +6445,52 @@ function companionTouch(a,tips){
    const norm=Math.hypot((u-cx-dx)/(rx+radius),(h-cy-dy)/(ry+radius),(v-(skull?5:front?0:-2.76)*fold)/(rz+radius));
    gap=Math.min(gap,(norm-1)*(Math.min(rx,ry,rz)+radius));
   }
+  // A finger under the jaw can miss the crown volume. Use the base of
+  // the ear rather than its moving rim, so a folding ear stays in reach.
+  const lift=a.friend.face?.jaw||0;
+  const chinGap=Math.hypot(u+40,h-10-5*lift,v*.84)-radius-4.1;
+  const earGap=Math.hypot(u+26,h-31,Math.abs(v)-11)-radius-5.2;
+  let zone=null;
+  if(rise<.08&&!stretch){
+   if(u< -33&&u>=-48&&h<=13.8+4*lift&&chinGap<2.4){
+    zone='chin';gap=Math.min(gap,chinGap);
+   }else if(u< -17&&u> -35&&h>23&&Math.abs(v)>5&&earGap<2.2){
+    zone='ear';gap=Math.min(gap,earGap);
+   }
+  }
   const cost=Math.min(gap,nose)-(a.friend.pet?.id===tip.id?5:0);
-  if(!best||cost<best.cost)best={cost,gap,nose,x:u,y:h,z:v,id:tip.id,p:tip.p,radius};
+  if(!best||cost<best.cost)best={cost,gap,nose,x:u,y:h,z:v,id:tip.id,p:tip.p,radius,zone};
  }
  return best;
+}
+// A caress can travel vertically or across the chin. Measure in the
+// placement frame so turning the head beneath a still finger adds no credit.
+function faceRub(p,hit,t){
+ const side=hit.zone==='ear'?Math.sign(hit.z):0;
+ if(!hit.zone){p.rub=null;return false}
+ let r=p.rub;
+ if(!r||r.zone!==hit.zone||r.side!==side||t-r.seen>100){
+  p.rub={zone:hit.zone,side,start:t,seen:t,last:t,lo:hit.p.slice(),hi:hit.p.slice(),point:hit.p.slice(),travel:0};
+  return false;
+ }
+ r.seen=t;
+ for(let k=0;k<3;k++){
+  r.lo[k]=Math.min(r.lo[k],hit.p[k]);
+  r.hi[k]=Math.max(r.hi[k],hit.p[k]);
+ }
+ const dist=Math.hypot(...sub(hit.p,r.point));
+ if(dist>1.35){
+  r.travel+=dist;r.last=t;r.point=hit.p.slice();
+ }
+ const age=t-r.start;
+ return age>185&&Math.hypot(...sub(r.hi,r.lo))>4&&r.travel>4.2&&r.travel<.18*age&&t-r.last<270;
 }
 function companionWalk(a,x,z,speed,dt,stop=0){
  const dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz);
  const turn=Math.atan2(dz,-dx)-a.angle;
  const error=Math.atan2(sin(turn),cos(turn));
  const rate=speed>90?5.8:3.45;
+ if(d>1)a.friend.heading=a.angle+error;
  if(d>1)a.angle+=clamp(error,-rate*dt,rate*dt);
  const stride=Math.min(Math.max(0,d-stop),speed*dt*Math.max(0,cos(error)));
  a.x-=stride*cos(a.angle);a.z+=stride*sin(a.angle);
@@ -6348,7 +6502,7 @@ function companionFrame(a,t,tips=[],palms=[]){
  const ms=clamp(t-(s.time??t),0,55),dt=.001*ms;
  const smooth=(v,to,lag)=>v+(to-v)*(1-Math.exp(-ms/lag));
  if(s.time!=null&&t-s.time>260){s.pet=null;s.hand=null;s.taps=[]}
- s.time=t;
+ s.time=t;s.heading=null;
  let cue=s.cue,yaw=0,tilt=0,listen=0,side=0,load=0,sniff=0,pressure=0;
  const hit=companionTouch(a,tips);
  const near=hit&&(hit.gap<33||hit.nose<38);
@@ -6374,7 +6528,7 @@ function companionFrame(a,t,tips=[],palms=[]){
   groomFrame(a,t,false);
  }
  const blocked=a.groom||s.after||resting||standing||s.avoid>0||s.ride||palm;
- const contact=!blocked&&near&&hit.y>=2&&hit.x>=-43&&hit.x<49&&hit.gap<(s.pet?5:1.8);
+ const contact=!blocked&&near&&hit.y>=2&&(hit.x>=-43||hit.zone==='chin')&&hit.x<49&&hit.gap<(s.pet?5:1.8);
  // One contact per finger entry. Filter small tremors before measuring
  // directional travel. Keeping a finger still never counts as repeated taps.
  if(contact){
@@ -6386,7 +6540,8 @@ function companionFrame(a,t,tips=[],palms=[]){
   const dx=hit.x-p.x;
   if(Math.abs(dx)>1.9){p.travel+=Math.abs(dx);p.x=hit.x}
   p.lo=Math.min(p.lo,hit.x);p.hi=Math.max(p.hi,hit.x);
-  const gentle=age>245&&p.hi-p.lo>7&&p.travel>7&&p.travel*1000/age<205&&hit.gap> -16;
+  p.caress=faceRub(p,hit,t)?hit.zone:null;
+  const gentle=p.caress||age>245&&p.hi-p.lo>7&&p.travel>7&&p.travel*1000/age<205&&hit.gap> -16;
   if(gentle){
    const gain=Math.min(.34-p.reward,dt*.46);
    p.reward+=gain;learnHand(s,p.id,gain);
@@ -6469,6 +6624,11 @@ function companionFrame(a,t,tips=[],palms=[]){
  }else if(contact){
   a.action=s.pet.x< -16?'頭をなでる':s.pet.x>18&&t-s.pet.at<245?'お尻にタッチ':'背中をなでる';
   side=clamp(hit.z/12,-1,1);load=-pressure*1.45;tilt=-.05*pressure;listen=.27;
+  if(s.pet.caress==='chin'){
+   a.action='顎をそっと上げる';load=1.45;tilt=.035;listen=.08;
+  }else if(s.pet.caress==='ear'){
+   a.action='耳を倒してすり寄る';load=.43;tilt=.05;listen=.42;
+  }
  }else if(looking){
   const sec=(t-s.poke)*.001;
   const glance=liftEase(0,.18,sec)*(1-liftEase(.51,.89,sec));
@@ -6495,6 +6655,9 @@ function companionFrame(a,t,tips=[],palms=[]){
  if(!s.ride&&!s.hand)g.offset[1]=smooth(g.offset[1],0,95);
  if(!s.hand)g.palmBlend=smooth(g.palmBlend,s.ride?1:0,92);
  companionExpression(a,t,ms);
+ // Keep a full sideways glance for a stationary mouse. When advancing,
+ // the turn of the shoulders already supplies the lead towards the hand.
+ if(a.distance>start&&s.heading!=null)yaw=clamp(yaw,-.07,.07);
  s.wasNear=!!near;
  const wake=1-(a.groom?.gain??0);
  cue.side=smooth(cue.side,side,90);
@@ -6552,8 +6715,17 @@ function companionGlove(gl){
 }
 // Orthographic side view with a small downward pitch. Resolve projected
 // points onto the near side of the coat, keeping the same XR contact volumes.
-function companionPick(x,y,el,down,stretch){
+function companionPick(x,y,el,down,stretch,face){
  const c=cos(el),s=sin(el);
+ if(down&&!stretch){
+  // Pick the visible underside and outer ear before the overlapping
+  // head volume. Feed the same three-dimensional zones as tracked input.
+  const jaw=face?.jaw||0;
+  const dy=y-((10+5*jaw)*c-4*s);
+  if(Math.hypot((x+40)/8,dy/5.5)<1)return [x,9+5*jaw+.6*dy,5-dy*.44];
+  const ey=y-(31*c-11*s);
+  if(Math.hypot((x+26)/7.7,ey/8)<1)return [x,31+ey*.78,16-ey*.36];
+ }
  let hit=null,best=Infinity;
  for(let [cx,cy,rx,r] of [[-32,21,16,12],[-9,20,22,16],[16,19,26,19],[31,18,15,16]]){
   if(stretch){
@@ -6598,7 +6770,7 @@ function companionScreen(canvas,gl,draw){
   const x=(e.clientX-box.left-box.width/2)/scale+horizon[0];
   const y=(box.height/2-e.clientY)/scale+cos(el)*horizon[1];
   const sleeping=a.friend.nap>.1&&!a.friend.rest.waking;
-  const p=sleeping?pickSleepingCoat(a,x,y,el,press):companionPick(x,y,el,press,a.friend.after);
+  const p=sleeping?pickSleepingCoat(a,x,y,el,press):companionPick(x,y,el,press,a.friend.after,a.friend.face);
   tip=p?companionPoint(a,p):null;
  }
  function toggle(on){
@@ -8497,8 +8669,11 @@ function touchPose(a,t,homeView,steps){
    // Keep the last point on release. Only a new contact on relaxed skin
    // can change location instantly; the rest follow a sliding fingertip.
    const gain=Math.abs(s.pad.x)+Math.abs(s.spread.x)<.015?1:1-Math.exp(-dt/0.046);
-   const x=clamp(a.petX??-32,-34,33);
-   const arc=Math.atan2(a.petZ??0,Math.max(0,(a.petY??35)-19));
+   const under=a.friend?.pet?.rub?.zone==='chin';
+   const x=clamp(a.petX??-32,under?-41:-34,33);
+   const y=(a.petY??35)-19;
+   const goal=Math.atan2(a.petZ??0,under?y:Math.max(0,y));
+   const arc=goal+tau*Math.round((s.arc-goal)/tau);
    if(gain<1)drag=2.45*Math.tanh((x-s.x)/4);
    s.x+=(x-s.x)*gain;
    s.arc+=(arc-s.arc)*gain;
@@ -8773,6 +8948,10 @@ function sensingPose(a,ms,steps){
    out[0]-=side*.27*m.fold*lean;
    out[1]+=side*(.15*m.fold-.119*m.rise);
    out[2]+=.27*m.fold*lean-.193*m.rise;
+   const brushed=Math.max(0,side*m.ear);
+   out[0]-=side*(.31*brushed+.066*m.jaw);
+   out[1]+=side*.08*brushed;
+   out[2]+=.36*brushed+.11*m.jaw;
    const nap=a.friend.nap;
    out[0]=out[0]*(1-.88*nap)+.055*side*nap;
    out[1]=out[1]*(1-.8*nap)-.51*side*nap;
@@ -8965,7 +9144,8 @@ function renderer(gl,xr=false){
   }else gl.uniform4f(loc.washing,0,0,0,0);
   const cue=animal.friend?.cue||animal.notice;
   if(feel)gl.uniform4f(loc.orient,feel.yaw,feel.pitch,feel.alert*.43,-feel.bow);
-  else if(cue)gl.uniform4f(loc.orient,cue.yaw,cue.tilt+(face?.chin||0),cue.side*cue.listen,cue.load+(face?.rise||0)*1.73);
+  else if(cue)gl.uniform4f(loc.orient,cue.yaw+.132*(face?.nuzzle||0),cue.tilt+(face?.chin||0),
+   cue.side*cue.listen+.64*(face?.nuzzle||0),cue.load+(face?.rise||0)*1.73);
   else gl.uniform4f(loc.orient,0,0,0,0);
   const sniff=sensingPose(animal,time,steps);
   gl.uniform4fv(loc.scent,sniff.scent);
@@ -9535,8 +9715,8 @@ function preview(){
  $('home').onclick=()=>switchPanel(true,true);
  $('courseLid').onchange=()=>{
   $('surfaceHelp').textContent=$('courseLid').value==='virtual'
-   ?'網を出すには、右手で尾をつまんだまま手前へ約1 cm移し、元の高さで約0.2秒止めます。頭が奥を向くと網が出ます。持ち上げる必要はありません。'
-   :'仮想の網は出ません。尾をつまんで約1 cm以上移動し、つまんだ高さに戻して約0.2秒止めると馴化に進みます。';
+   ?'網を出すには、右手で尾をつまんだまま手前へ約1 cm移し、元の高さで約0.2秒止めます。頭が奥を向くと網が出て、案内がマウスのそばに移ります。'
+   :'仮想の網は出ません。尾をつまんで約1 cm以上移動し、つまんだ高さに戻して約0.2秒止めると馴化に進み、案内がマウスのそばに移ります。';
  };
  switchPanel(true,location.hash==='#walk',['#skin','#tail','#hand','#slip','#practice'].includes(location.hash));
  if(!location.hash||location.hash==='#companion')switchPanel(false,false,false,true);
@@ -9913,10 +10093,19 @@ function graphics(gl){
   if(active){g.fillStyle='#98ffcf';g.fillRect(20,161,344*step/20,12)}
   upload(exit);
  }
- const hud=surface(1024,160);let prev='';
- function label(a,b){if(prev===a+b)return;prev=a+b;const g=hud.g;g.clearRect(0,0,1024,160);g.fillStyle='rgba(12,49,41,.91)';g.fillRect(0,0,1024,160);g.fillStyle='#fff';g.font='bold 48px sans-serif';g.fillText(a,24,64,975);g.font='32px sans-serif';g.fillText(b,24,126,975);upload(hud)}
+ const hud=surface(1024,160);let prev='',card=null;
+ function label(a,b,panel){
+  const key=(panel?'near':'top')+a+'|'+b;
+  if(prev===key)return;
+  prev=key;
+  if(panel){
+   card??=surface(784,288);
+   drawGuideCard(card.g,a,b);upload(card);return;
+  }
+  const g=hud.g;g.clearRect(0,0,1024,160);g.fillStyle='rgba(12,49,41,.91)';g.fillRect(0,0,1024,160);g.fillStyle='#fff';g.font='bold 48px sans-serif';g.fillText(a,24,64,975);g.font='32px sans-serif';g.fillText(b,24,126,975);upload(hud);
+ }
  function quad(s,center,right,up,w,h){const data=[];for(const [x,y] of [[-1,1],[-1,-1],[1,1],[1,-1]]){for(let j=0;j<3;j++)data.push(center[j]+right[j]*x*w/2+up[j]*y*h/2);data.push((x+1)/2,(1-y)/2)}gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.bindTexture(gl.TEXTURE_2D,s.t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
- return{label,exitLabel,draw(v,head,target,show){
+ return{label,exitLabel,draw(v,head,target,show,panel){
  gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  for(const [attr,size,offset] of [['pos',3,0],['uv',2,12]]){
  const l=gl.getAttribLocation(p,attr);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,20,offset)}
@@ -9924,8 +10113,9 @@ function graphics(gl){
  const m=head.matrix,right=m.slice(0,3),up=m.slice(4,7);
  const at=(x,y,d)=>[0,1,2].map(i=>m[12+i]+m[i]*x+m[4+i]*y-m[8+i]*d);
  const e=exitPanel;
+ if(show&&panel)quad(card,panel.center,right,up,panel.width,panel.height);
+ else if(show)quad(hud,at(0,.18,.7),right,up,.62,.097);
  quad(exit,at(e.x,e.y,e.depth),right,up,e.width,e.height);
- if(show)quad(hud,at(0,.18,.7),right,up,.62,.097);
  }}
 }
 async function start(){
@@ -9991,6 +10181,7 @@ async function start(){
      }
     }else held=null
    }
+   const guideHands=[];
    if(anchor){
     const fingers=[],hands=[],pinches=[],palms=[],tips=[];
     let left=null;
@@ -9998,6 +10189,13 @@ async function start(){
      if(!input.hand)continue;
      const sample=readHand(f,space,input.hand,width||1);
      if(mask)hands.push(sample);
+     if(training){
+      if(sample.wrist?.p)guideHands.push(sample.wrist);
+      for(const digit of sample.digits){
+       if(digit[1]?.p)guideHands.push(digit[1]);
+       if(digit.at(-1)?.p)guideHands.push(digit.at(-1));
+      }
+     }
      if(training&&input.handedness==='left')left=leftPose(sample,anchor,yaw,scale,gripMode==='pair',gripMode==='assist');
      const palm=palmSample(sample,input.handedness,anchor,yaw,scale);
      if(palm&&(!bond||companionPalm(sample)))palms.push(palm);
@@ -10037,14 +10235,15 @@ async function start(){
    const title=held!==null&&anchor?'置き直し':anchor?animal.action:'台の上に輪を合わせる';
    const help=held!==null?'そのまま保持　'+Math.floor((t-held)/100)*10+'%':anchor?(busy?prompt:animal.near?'耳のすぐ後ろで模型をつまみます':'手を開いてから頸背部へ'):(side==='left'?'左手':'右手')+'を開き、親指と人差し指を1秒つまむ';
    ui.exitLabel(exitStep);
-   if(!bond||!anchor||held!==null)ui.label(title,training&&anchor&&held===null?animal.lesson.help:help);
+   const panel=training&&anchor&&held===null?guidePanel(animal,anchor,scale,yaw,pose,guideHands,t):null;
+   if(!bond||!anchor||held!==null)ui.label(title,training&&anchor&&held===null?animal.lesson.help:help,panel);
    ctx.bindFramebuffer(ctx.FRAMEBUFFER,layer.framebuffer);ctx.clearColor(0,0,0,0);ctx.clear(ctx.COLOR_BUFFER_BIT|ctx.DEPTH_BUFFER_BIT);
    for(const v of pose.views){
     const r=layer.getViewport(v);ctx.viewport(r.x,r.y,r.width,r.height);
     if(anchor)mask?.draw(v.projectionMatrix,v.transform.inverse.matrix);
     if(anchor)draw(v.projectionMatrix,v.transform.inverse.matrix,anchor,scale,yaw,t,courseGrid(animal),animal);
     const quiet=training&&animal.lesson?.observed&&t-animal.lesson.doneAt>2400&&animal.carry&&!animal.carry.returning&&animal.lesson.lost===null;
-    ui.draw(v,pose.transform,anchor?null:point,(!bond||!anchor||held!==null)&&!quiet&&(!anchor||held!==null||training||busy||animal.near||t-placedAt<3500))
+    ui.draw(v,pose.transform,anchor?null:point,(!bond||!anchor||held!==null)&&!quiet&&(!anchor||held!==null||training||busy||animal.near||t-placedAt<3500),panel)
    }
   }
   session.requestAnimationFrame(frame)
